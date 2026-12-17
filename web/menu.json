@@ -1,0 +1,8 @@
+[
+  {"id":"butter-chicken","name":"Butter Chicken & Naan","restaurant":"Tandoor Table","category":"North Indian","price":329,"veg":false,"description":"Creamy tomato curry, warm garlic naan and fragrant rice.","image":"dish-0.jpg","time":"25–35 min"},
+  {"id":"paneer-wrap","name":"Paneer Tikka Wrap","restaurant":"Tandoor Table","category":"Wraps","price":189,"veg":true,"description":"Charred paneer, crunchy greens and mint chutney.","image":"dish-1.jpg","time":"25–35 min"},
+  {"id":"margherita","name":"Classic Margherita","restaurant":"Crust & Co.","category":"Pizza","price":289,"veg":true,"description":"Wood-fired crust, mozzarella, tomato and fresh basil.","image":"dish-2.jpg","time":"30–40 min"},
+  {"id":"veggie-burger","name":"Crispy Veggie Burger","restaurant":"Crust & Co.","category":"Burgers","price":219,"veg":true,"description":"Golden veggie patty, house sauce and crisp fries.","image":"dish-3.jpg","time":"30–40 min"},
+  {"id":"masala-dosa","name":"Golden Masala Dosa","restaurant":"South Street","category":"South Indian","price":159,"veg":true,"description":"Crisp dosa, spiced potato filling and coconut chutney.","image":"dish-4.jpg","time":"20–30 min"},
+  {"id":"steamed-momos","name":"Steamed Veg Momos","restaurant":"South Street","category":"Momos","price":149,"veg":true,"description":"Soft vegetable dumplings served with fiery chilli dip.","image":"dish-5.jpg","time":"20–30 min"}
+]

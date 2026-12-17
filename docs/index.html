@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f34c30"><meta name="description" content="Tadaa! Your favourite bites, all in one place. A demo food ordering marketplace.">
+<title>Tadaa! — Good food, good mood.</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><div class="nav">
+<a class="brand" href="./" aria-label="Tadaa home">tadaa<span>!</span></a>
+<div class="location"><span class="pin">●</span><div><small>Delivering in</small><label class="sr-only" for="city">Sample city</label><select id="city"><option>Ahmedabad</option><option>Anand</option><option>Vadodara</option></select></div></div>
+<nav aria-label="Main navigation" class="nav-links"><button data-view="menu" class="nav-btn active">Explore</button><button data-view="orders" class="nav-btn">My orders</button><button data-view="kitchen" class="nav-btn">Kitchen demo</button></nav>
+<button class="cart-top" id="cart-top" aria-label="Open basket">Basket <span id="nav-count">0</span></button>
+</div></header>
+<main>
+<div id="demo-label" class="demo-banner"><span class="demo-dot"></span> Public browser-only demo · Sample menus; orders stay on this device. No real deliveries or charges.</div>
+<section id="menu-view">
+<div class="hero">
+<div class="hero-copy"><p class="hero-tag">IT'S ALWAYS FOOD O'CLOCK.</p><h1>Good food.<br><span>Good mood.</span></h1><p>From quick bites to proper comfort food, your next favourite is just a few taps away.</p><button class="hero-btn" id="browse">Explore the menu</button></div>
+<div class="hero-photo"><img src="assets/dish-2.jpg" alt="Fresh margherita pizza with basil"><div class="hero-note"><span>Fresh picks</span><strong>Made for your cravings</strong></div></div>
+</div>
+<section class="categories" aria-label="Food categories">
+<div class="section-top"><div><h2>What are you craving?</h2><p>Find a little something for every mood.</p></div></div>
+<div class="category-strip" id="category-strip"></div>
+</section>
+<div class="content-grid">
+<div class="menu-column">
+<div class="section-top menu-header"><div><h2>Discover the menu</h2><p id="result-count">Loading the good stuff…</p></div><label class="veg-toggle"><input type="checkbox" id="veg-only"> Pure veg</label></div>
+<div class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search dishes, cuisines or kitchens" aria-label="Search dishes, cuisines or kitchens"><button id="clear-search" aria-label="Clear search" hidden>×</button></div>
+<div id="dish-grid" class="dish-grid" aria-live="polite"></div>
+</div>
+<aside class="basket" id="basket">
+<div class="basket-heading"><div><h2>Your basket</h2><p id="basket-sub">Make it a good meal.</p></div><button class="icon-btn close-basket" id="close-basket" aria-label="Close basket">×</button></div>
+<div id="basket-items"></div><div id="basket-totals"></div><button class="primary checkout" id="checkout" disabled>Checkout</button>
+<p class="basket-hint">Prices in INR. This is a demo order only.</p>
+</aside>
+</div>
+</section>
+<section id="orders-view" hidden><div class="page-heading"><h1>Your orders</h1><p>Keep track of demo orders saved in this browser.</p><button class="secondary" id="refresh-orders">Refresh</button></div><div id="orders-list" class="orders-list" aria-live="polite"></div></section>
+<section id="kitchen-view" hidden><div class="page-heading"><h1>Kitchen demo</h1><p>Practice accepting, preparing and completing your own sample orders. This is not a live restaurant dashboard.</p><button class="secondary" id="refresh-kitchen">Refresh queue</button></div><div id="kitchen-list" class="orders-list" aria-live="polite"></div></section>
+</main>
+<footer><span class="brand foot-brand">tadaa<span>!</span></span><p>Good food, good mood. <span class="footer-note">Independent demo · No live restaurant affiliations.</span></p><span>© Tadaa!</span></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<button id="mobile-cart" class="mobile-cart" hidden><span id="mobile-cart-count"></span><span id="mobile-cart-total"></span></button>
+<dialog id="checkout-dialog"><div class="dialog-top"><h2>Almost time to eat!</h2><button type="button" class="icon-btn" id="close-checkout" aria-label="Close checkout">×</button></div>
+<p class="dialog-info">This places a test order only. No payment, personal address, or actual delivery required.</p>
+<form id="order-form"><fieldset><legend>How would you like your meal?</legend><label class="fulfill"><input type="radio" name="fulfillment" value="delivery" checked><span><strong>Delivery</strong><small>Simulated doorstep delivery · ₹35</small></span></label><label class="fulfill"><input type="radio" name="fulfillment" value="pickup"><span><strong>Pickup</strong><small>Simulated restaurant pickup · Free</small></span></label></fieldset><div id="checkout-summary" class="summary"></div><p id="checkout-error" class="error" role="alert"></p><button class="primary" id="place-order" type="submit">Place demo order</button></form></dialog>
+<script src="demo-api.js" defer></script><script src="app.js" defer></script>
+</body></html>

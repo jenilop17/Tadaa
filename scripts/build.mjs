@@ -1,0 +1,13 @@
+import fs from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const read=p=>fs.readFileSync(path.join(root,p),"utf8");
+const assets={};
+for(const [route,p,type] of [["/","web/index.html","text/html; charset=utf-8"],["/styles.css","web/styles.css","text/css; charset=utf-8"],["/app.js","web/app.js","text/javascript; charset=utf-8"]]){
+ assets[route]={type,content:read(p),encoding:"text"};
+}
+for(const file of fs.readdirSync(path.join(root,"assets"))){
+ if(!file.endsWith(".jpg"))continue;assets["/assets/"+file]={type:"image/jpeg",encoding:"base64",content:fs.readFileSync(path.join(root,"assets",file)).toString("base64")};
+}
+fs.writeFileSync(path.join(root,"worker/index.js"),"const MENU="+read("web/menu.json").trim()+";\nconst ASSETS="+JSON.stringify(assets)+";\n"+read("worker/api.js"));

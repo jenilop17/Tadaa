@@ -1,0 +1,17 @@
+import fs from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const read=p=>fs.readFileSync(path.join(root,p),"utf8");
+const out=path.join(root,"docs");
+fs.mkdirSync(out,{recursive:true});fs.mkdirSync(path.join(out,"assets"),{recursive:true});
+let html=read("web/index.html").replace('href="/"','href="./"').replace('href="/styles.css"','href="styles.css"').replace('src="/assets/','src="assets/').replace('<script src="/app.js" defer></script>','<script src="demo-api.js" defer></script><script src="app.js" defer></script>').replace("Demo marketplace · Sample menus and simulated orders. No real deliveries or charges.","Public browser-only demo · Sample menus; orders stay on this device. No real deliveries or charges.").replace("Keep track of your demo orders in one place.","Keep track of demo orders saved in this browser.");
+fs.writeFileSync(path.join(out,"index.html"),html);
+fs.writeFileSync(path.join(out,"styles.css"),read("web/styles.css"));
+let app=read("web/app.js").replace('async function api(path,options={}){','async function api(path,options={}){\n if(window.tadaaDemoApi)return window.tadaaDemoApi(path,options);').replaceAll('/assets/','assets/');
+fs.writeFileSync(path.join(out,"app.js"),app);
+const menu=read("web/menu.json");
+fs.writeFileSync(path.join(out,"demo-api.js"),'const DEMO_MENU='+menu.trim()+';\n'+read("web/demo-api.js"));
+for(const file of fs.readdirSync(path.join(root,"assets")))if(file.endsWith(".jpg"))fs.copyFileSync(path.join(root,"assets",file),path.join(out,"assets",file));
+fs.writeFileSync(path.join(out,".nojekyll"),"");
+console.log("Built browser-only GitHub Pages demo in docs");
