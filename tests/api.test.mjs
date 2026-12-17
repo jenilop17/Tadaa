@@ -40,3 +40,20 @@ test("reject mixed-restaurant baskets and unsupported launch cities",async()=>{
  const otherCity=await call("/api/orders",{method:"POST",data:{...base,city:"Anand",items:[{id:first.id,qty:1}]}});
  assert.equal(otherCity.status,400);
 });
+
+test("all reference menu items and restaurants have photographic tiles",async()=>{
+ const {data}=await call("/api/menu",{owner:null});
+ assert.ok(data.menu.every(m=>Number.isInteger(m.photoIndex)&&m.photoIndex>=0&&m.photoIndex<72));
+ assert.ok(data.restaurants.every(r=>Number.isInteger(r.photoIndex)&&r.photoIndex>=0&&r.photoIndex<16));
+ for(const file of ["restaurant-photography","menu-photography","home-food-slides"]){
+  const {status,response}=await call("/assets/"+file+".webp",{owner:null});
+  assert.equal(status,200);
+  assert.equal(response.headers.get("content-type"),"image/webp");
+ }
+ const {response}=await call("/",{owner:null});
+ const page=await response.text();
+ for(const dish of ["Margherita","Italian pasta","Indian thali","dosa"]) assert.ok(page.toLowerCase().includes(dish.toLowerCase()),dish);
+ const credits=await call("/photo-credits.html",{owner:null});
+ assert.equal(credits.status,200);
+ assert.match(await credits.response.text(),/Pexels/);
+});

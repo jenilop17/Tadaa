@@ -19,25 +19,15 @@
 <section id="menu-view">
 <div class="hero">
 <div class="hero-copy"><p class="hero-tag">AHMEDABAD, AT YOUR TABLE.</p><h1>Good food.<br><span>Great places.</span></h1><p>Discover Ahmedabad’s destination restaurants, from elegant Italian tables to iconic Gujarati dining.</p><button class="hero-btn" id="browse">Explore restaurants</button></div>
-<div class="food-stage" id="food-stage" aria-label="Animated crispy veggie burger showcase">
-  <div class="food-stage-glow" aria-hidden="true"></div>
-  <div class="food-orbit food-orbit-back" aria-hidden="true"></div>
-  <div class="food-orbit food-orbit-front" aria-hidden="true"></div>
-  <div class="food-platform" aria-hidden="true"></div>
-  <div class="food-tilt" id="food-tilt">
-    <div class="food-stack" role="img" aria-label="Crispy veggie burger with its fresh ingredients floating in layers">
-      <img class="food-layer food-layer-1" src="/assets/hero-burger-layer-1.webp" alt="" draggable="false" fetchpriority="high">
-      <img class="food-layer food-layer-2" src="/assets/hero-burger-layer-2.webp" alt="" draggable="false">
-      <img class="food-layer food-layer-3" src="/assets/hero-burger-layer-3.webp" alt="" draggable="false">
-      <img class="food-layer food-layer-4" src="/assets/hero-burger-layer-4.webp" alt="" draggable="false">
-      <img class="food-layer food-layer-5" src="/assets/hero-burger-layer-5.webp" alt="" draggable="false">
-    </div>
-  </div>
-  <button class="food-motion" id="food-motion" type="button" aria-label="Pause food animation" aria-pressed="false"><span aria-hidden="true" id="food-motion-icon">Ⅱ</span><span id="food-motion-label">Pause</span></button>
-  <div class="food-feature">
-    <div><small>Eat somewhere special</small><strong>Discover Ahmedabad</strong></div>
-    <button class="food-add" type="button" id="hero-restaurants">Explore <span aria-hidden="true">→</span></button>
-  </div>
+<div class="food-slideshow" id="food-stage" role="region" aria-label="Four-dish food slideshow">
+  <div class="food-slide active" data-slide="0" style="--photo-x:0%;--photo-y:0%" role="img" aria-label="Illustrative photograph of Margherita pizza" aria-hidden="false"><div class="slide-image"></div></div>
+  <div class="food-slide" data-slide="1" style="--photo-x:100%;--photo-y:0%" role="img" aria-label="Illustrative photograph of Italian pasta" aria-hidden="true"><div class="slide-image"></div></div>
+  <div class="food-slide" data-slide="2" style="--photo-x:0%;--photo-y:100%" role="img" aria-label="Illustrative photograph of an Indian thali" aria-hidden="true"><div class="slide-image"></div></div>
+  <div class="food-slide" data-slide="3" style="--photo-x:100%;--photo-y:100%" role="img" aria-label="Illustrative photograph of South Indian dosa" aria-hidden="true"><div class="slide-image"></div></div>
+  <div class="slideshow-shade" aria-hidden="true"></div>
+  <button class="food-motion" id="food-motion" type="button" aria-label="Pause food slideshow" aria-pressed="false"><span aria-hidden="true" id="food-motion-icon">Ⅱ</span><span id="food-motion-label">Pause</span></button>
+  <div class="slide-controls"><button id="slide-prev" type="button" aria-label="Previous dish">‹</button><button id="slide-next" type="button" aria-label="Next dish">›</button></div>
+  <div class="slide-caption"><small>EXPLORE THE FLAVOURS · ILLUSTRATIVE PHOTO</small><strong id="slide-name">Margherita pizza</strong><span id="slide-description">Wood-fired Italian classics</span><div class="slide-dots" role="group" aria-label="Select dish"><button class="active" type="button" data-slide-go="0" aria-label="Show Margherita pizza" aria-pressed="true"></button><button type="button" data-slide-go="1" aria-label="Show Italian pasta" aria-pressed="false"></button><button type="button" data-slide-go="2" aria-label="Show Indian thali" aria-pressed="false"></button><button type="button" data-slide-go="3" aria-label="Show South Indian dosa" aria-pressed="false"></button></div></div>
 </div>
 </div>
 <section class="earn-panel" aria-labelledby="earn-title">
@@ -51,12 +41,12 @@
 <div class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search restaurants, cuisines or neighbourhoods" aria-label="Search restaurants"><button id="clear-search" aria-label="Clear search" hidden>×</button></div>
 <div class="restaurant-filters" id="category-strip" aria-label="Restaurant filters"></div>
 <div id="restaurant-grid" class="restaurant-grid" aria-live="polite"></div>
-<p class="directory-note">Independent directory. Restaurant names and public menu references are informational; Tadaa! does not have confirmed partnerships. No live delivery, ratings or availability claims.</p>
+<p class="directory-note">Independent directory. Restaurant and menu images are illustrative stock photography, not verified images of the listed venue or dish. Tadaa! does not have confirmed partnerships. No live delivery or availability claims.</p>
 </section>
 <section id="restaurant-menu" hidden>
 <button class="back-button" id="back-restaurants" type="button">← All restaurants</button>
 <div id="restaurant-header"></div>
-<div id="menu-controls"><div class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="menu-search" placeholder="Search this menu" aria-label="Search this restaurant’s menu"></div><div id="menu-categories" class="restaurant-filters" aria-label="Menu categories"></div></div>
+<div id="menu-controls"><p class="menu-photo-notice">Food photos are illustrative; similar items may share a thumbnail.</p><div class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="menu-search" placeholder="Search this menu" aria-label="Search this restaurant’s menu"></div><div id="menu-categories" class="restaurant-filters" aria-label="Menu categories"></div></div>
 <div id="dish-grid" class="restaurant-menu-list" aria-live="polite"></div>
 </section>
 </div>
@@ -70,7 +60,7 @@
 <section id="orders-view" hidden><div class="page-heading"><h1>Your orders</h1><p id="orders-description">Keep track of your demo orders in one place.</p><button class="secondary" id="refresh-orders">Refresh</button></div><div id="orders-list" class="orders-list" aria-live="polite"></div></section>
 <section id="kitchen-view" hidden><div class="page-heading"><h1>Kitchen demo</h1><p>Watch automatic test orders move through acceptance, preparation, readiness and delivery. This is a simulation, not a live restaurant dashboard.</p><button class="secondary" id="refresh-kitchen">Refresh queue</button></div><div id="kitchen-list" class="orders-list" aria-live="polite"></div></section>
 </main>
-<footer><span class="brand foot-brand">tadaa<span>!</span></span><p>Good food, good mood. <span class="footer-note">Independent demo · No live restaurant affiliations.</span></p><span>© Tadaa!</span></footer>
+<footer><span class="brand foot-brand">tadaa<span>!</span></span><p>Good food, good mood. <span class="footer-note">Independent demo · No live restaurant affiliations.</span> <a href="photo-credits.html" class="photo-credit-link">Photo credits</a></p><span>© Tadaa!</span></footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <button id="mobile-cart" class="mobile-cart" hidden><span id="mobile-cart-count"></span><span id="mobile-cart-total"></span></button>
 <dialog id="switch-dialog"><div class="dialog-top"><h2>Start a new basket?</h2></div><p class="dialog-info">Your basket contains items from another restaurant. Clear it to add from this restaurant.</p><div class="switch-actions"><button class="secondary" id="cancel-switch">Keep basket</button><button class="primary" id="confirm-switch">Start new basket</button></div></dialog><dialog id="checkout-dialog"><div class="dialog-top"><h2>Almost time to eat!</h2><button type="button" class="icon-btn" id="close-checkout" aria-label="Close checkout">×</button></div>

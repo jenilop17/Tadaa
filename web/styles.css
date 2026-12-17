@@ -97,3 +97,42 @@ dialog{border:0;border-radius:25px;background:#fff;color:var(--ink);padding:25px
 .switch-actions>*{flex:1}
 @media(max-width:760px){.restaurant-layout{margin-top:26px}.restaurant-grid{gap:10px}.restaurant-art{padding:13px;min-height:111px}.restaurant-art .art-type{font-size:10px;max-width:90px}.restaurant-info{padding:12px;gap:6px}.restaurant-info h3{font-size:17px}.restaurant-info p{font-size:12px}.restaurant-bottom{font-size:11px;align-items:flex-start;flex-wrap:wrap}.restaurant-detail{padding:18px}.menu-row{padding:14px}.menu-row h4{font-size:14px}.restaurant-detail h2{font-size:29px}}
 @media(max-width:355px){.restaurant-grid{grid-template-columns:1fr}}
+
+/* Licensed photography: local, compact sprites; all photos are illustrative. */
+.restaurant-art{padding:0;display:block;min-height:0;aspect-ratio:8/5;background:#58413b;position:relative}
+.restaurant-art::before,.restaurant-art::after{display:none}
+.restaurant-photo{position:absolute;inset:0;background-image:url(assets/restaurant-photography.webp);background-size:400% 400%;background-repeat:no-repeat;background-position:var(--photo-x) var(--photo-y);transition:filter .25s}
+.restaurant-card:hover .restaurant-photo{filter:saturate(1.08) contrast(1.03)}
+.restaurant-art .art-type{position:absolute;top:12px;left:12px;max-width:none;background:#1b1716b8;border:1px solid #ffffff55;color:#fff;backdrop-filter:blur(5px);font-size:11px}
+.photo-indicator{position:absolute;right:10px;bottom:10px;padding:4px 7px;background:#201915b5;color:#fff;font-size:10px;font-weight:650;border-radius:6px;letter-spacing:.01em}
+.menu-photo-notice{margin:0 0 9px;font-size:12px;color:#6d625b}
+.menu-item-info{display:flex;align-items:center;gap:13px;flex:1;min-width:0}
+.menu-item-copy{min-width:0}
+.menu-thumb{display:block;flex:0 0 77px;width:77px;height:77px;border-radius:13px;background-color:#eadfd0;background-image:url(assets/menu-photography.webp);background-size:var(--photo-size);background-repeat:no-repeat;background-position:var(--photo-x) var(--photo-y);box-shadow:inset 0 0 0 1px #1b16130d}
+.cart-item .menu-thumb{width:43px;height:43px;flex:0 0 43px;border-radius:9px}
+.venue-header-photo{position:relative;aspect-ratio:8/5;width:min(100%,230px);overflow:hidden;border-radius:14px;float:right;margin-left:20px;margin-bottom:12px}
+.restaurant-detail::after{content:"";display:block;clear:both}
+.venue-gallery{margin-left:7px;background:white}
+.photo-credit-link{color:var(--accent-dark);text-decoration:underline;font-size:12px;white-space:nowrap}
+.food-slideshow{position:relative;overflow:hidden;min-height:330px;background:#251c17;color:#fff;isolation:isolate;aspect-ratio:10/7}
+.food-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .75s ease,visibility .75s;overflow:hidden}
+.food-slide.active{opacity:1;visibility:visible;z-index:1}
+.slide-image{position:absolute;inset:0;background-image:url(assets/home-food-slides.webp);background-size:200% 200%;background-position:var(--photo-x) var(--photo-y);background-repeat:no-repeat;transform:scale(1.02)}
+.food-slide.active .slide-image{animation:slide-drift 5.5s ease-in-out both}
+@keyframes slide-drift{from{transform:scale(1.02)}to{transform:scale(1.095) translate(1%,.5%)}}
+.food-slideshow.motion-paused .slide-image{animation-play-state:paused}
+.slideshow-shade{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,#15100b18 15%,transparent 43%,#1a120de8 100%);pointer-events:none}
+.food-slideshow .food-motion{z-index:4;top:14px;right:14px}
+.slide-controls{display:flex;gap:8px;position:absolute;right:16px;bottom:24px;z-index:4}
+.slide-controls button{width:41px;height:41px;border-radius:50%;display:grid;place-items:center;font-size:29px;line-height:1;background:#1a1514bb;color:white;border:1px solid #ffffff77;backdrop-filter:blur(5px)}
+.slide-controls button:hover{background:#ef482d;border-color:#ef482d}
+.slide-caption{position:absolute;z-index:3;left:22px;bottom:22px;right:115px;color:#fff;pointer-events:none}
+.slide-caption small{display:block;font-weight:800;font-size:10px;letter-spacing:.08em;color:#ffe5a6;margin-bottom:7px}
+.slide-caption strong{font-size:clamp(25px,3.3vw,46px);line-height:1.01;display:block;letter-spacing:-.05em}
+.slide-caption>span{font-size:14px;display:block;margin-top:7px;color:#f7e9dd}
+.slide-dots{display:flex;gap:7px;margin-top:15px;pointer-events:auto}
+.slide-dots button{padding:0;width:13px;height:8px;border:1px solid #ffffffbb;border-radius:8px;background:#ffffff60;transition:width .25s,background .25s}
+.slide-dots button.active{width:23px;background:#ffd056;border-color:#ffd056}
+#restaurant-content{scroll-margin-top:88px}
+@media(prefers-reduced-motion:reduce){.food-slide,.slide-dots button{transition:none}.food-slide.active .slide-image{animation:none}}
+@media(max-width:760px){.food-slideshow{min-height:0;aspect-ratio:10/7}.food-slideshow .food-motion{top:10px;right:10px}.slide-caption{left:16px;bottom:17px;right:105px}.slide-caption small{font-size:9px}.slide-caption>span{font-size:12px}.slide-controls{right:12px;bottom:18px}.slide-controls button{width:37px;height:37px}.restaurant-art{min-height:0;padding:0}.restaurant-art .art-type{top:8px;left:8px;font-size:10px}.photo-indicator{bottom:7px;right:7px;font-size:9px}.menu-thumb{flex-basis:62px;width:62px;height:62px;border-radius:10px}.menu-item-info{gap:9px}.menu-row{gap:7px;padding:13px 11px}.menu-row .add{min-width:63px}.venue-header-photo{width:100%;float:none;margin:0 0 13px}.venue-gallery{margin-left:0}.cart-item .menu-thumb{width:40px;height:40px;flex-basis:40px}}

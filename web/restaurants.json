@@ -10,7 +10,9 @@
     "menuUrl": "https://cdn.sanity.io/files/a51mv4tc/production/d0da67db316e78730c827991476f3c121600b455.pdf",
     "sourceType": "Official menu PDF",
     "menuNote": "Published food and beverage prices, excluding GST. See the full PDF for options and current prices.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 0,
+    "galleryUrl": "https://www.thehouseofmakeba.com/location/cg-road-ahmedabad"
   },
   {
     "id": "toroni",
@@ -23,7 +25,9 @@
     "menuUrl": "https://indiarestros.com/r/toroni-italian-ristorante-ambli-3040h1ddsw/menu",
     "sourceType": "Public third-party menu",
     "menuNote": "64 published items; the restaurant has not confirmed delivery prices or availability.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 1,
+    "galleryUrl": "https://www.zomato.com/ahmedabad/toroni-italian-ristorante-ambli/photos"
   },
   {
     "id": "makeba-sbr",
@@ -36,7 +40,9 @@
     "menuUrl": "https://cdn.sanity.io/files/a51mv4tc/production/fa60316674e1143200a2848abe7ad1c2845fe803.pdf",
     "sourceType": "Official branch menu PDF",
     "menuNote": "Sindhu Bhavan’s separate 34-page published menu. Use the PDF for branch-specific prices and options.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 2,
+    "galleryUrl": "https://www.thehouseofmakeba.com/location/sindhubhavan-road-ahmedabad"
   },
   {
     "id": "neem-county",
@@ -49,7 +55,9 @@
     "menuUrl": "https://undertheneemtrees.com/wings/neem-county",
     "sourceType": "Official venue and menu",
     "menuNote": "Visit the digital menu on the venue website.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 3,
+    "galleryUrl": "https://undertheneemtrees.com/wings/neem-county"
   },
   {
     "id": "agashiye",
@@ -62,7 +70,9 @@
     "menuUrl": "https://houseofmg.com/eat/agashiye/",
     "sourceType": "Official venue and menu",
     "menuNote": "Daily changing thalis. Confirm current takeaway menu and prices with the venue.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 4,
+    "galleryUrl": "https://houseofmg.com/eat/agashiye/"
   },
   {
     "id": "secret-kitchen",
@@ -75,7 +85,9 @@
     "menuUrl": "https://www.zomato.com/ahmedabad/the-secret-kitchen-bodakdev/menu",
     "sourceType": "Public third-party menu",
     "menuNote": "Full source menu available; prices and ordering still need partner confirmation.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 5,
+    "galleryUrl": "https://www.zomato.com/ahmedabad/the-secret-kitchen-bodakdev/photos"
   },
   {
     "id": "650",
@@ -88,7 +100,9 @@
     "menuUrl": "https://www.zomato.com/ahmedabad/650-the-global-kitchen-ambavadi/menu",
     "sourceType": "Public third-party menu",
     "menuNote": "Full source menu available; prices and ordering still need partner confirmation.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 6,
+    "galleryUrl": "https://www.zomato.com/ahmedabad/650-the-global-kitchen-ambavadi/photos"
   },
   {
     "id": "neem-dream",
@@ -101,7 +115,9 @@
     "menuUrl": "https://undertheneemtrees.com/wings/neem-dream",
     "sourceType": "Official venue and menu",
     "menuNote": "Tasting menus may change; not available for demo delivery.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 7,
+    "galleryUrl": "https://undertheneemtrees.com/wings/neem-dream"
   },
   {
     "id": "neem-chowk",
@@ -114,7 +130,9 @@
     "menuUrl": "https://undertheneemtrees.com/wings/neem-chowk",
     "sourceType": "Official venue and menu",
     "menuNote": "Visit the official digital menu.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 8,
+    "galleryUrl": "https://undertheneemtrees.com/wings/neem-chowk"
   },
   {
     "id": "blue-oven",
@@ -127,7 +145,9 @@
     "menuUrl": "https://theblueoven.com/menu",
     "sourceType": "Official menu",
     "menuNote": "Published base item prices. Options, upgrades and branch details remain on the official menu.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 9,
+    "galleryUrl": "https://theblueoven.com/"
   },
   {
     "id": "green-house",
@@ -140,7 +160,8 @@
     "menuUrl": "https://houseofmg.com/wp-content/uploads/2025/06/GREEN_HOUSE_MENU_WEEKDAY.pdf",
     "sourceType": "Official menu PDF",
     "menuNote": "Weekday menu PDF; confirm current prices and weekend menu.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 10
   },
   {
     "id": "project-cafe",
@@ -153,7 +174,9 @@
     "menuUrl": "https://www.theprojectcafe.co/ahmedabad-75",
     "sourceType": "Official venue",
     "menuNote": "Visit the official venue for the latest menu.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 11,
+    "galleryUrl": "https://www.theprojectcafe.co/ahmedabad-75"
   },
   {
     "id": "tomatos",
@@ -166,7 +189,9 @@
     "menuUrl": "https://www.zomato.com/ahmedabad/tomatos-c-g-road",
     "sourceType": "Public third-party listing",
     "menuNote": "See the menu on the listed venue page.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 12,
+    "galleryUrl": "https://www.zomato.com/ahmedabad/tomatos-c-g-road"
   },
   {
     "id": "swati",
@@ -179,7 +204,9 @@
     "menuUrl": "https://menus.swatisnacks.com/ahmedabad/",
     "sourceType": "Official menu",
     "menuNote": "Published priced items. Seasonal items, extras and modifications are listed at the source.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 13,
+    "galleryUrl": "https://www.swatisnacks.com/photos/"
   },
   {
     "id": "iscon",
@@ -192,7 +219,9 @@
     "menuUrl": "https://www.isconthal.com/premium-family-food-pack/",
     "sourceType": "Official family-pack menu",
     "menuNote": "Family food packs; thali components may vary daily.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 14,
+    "galleryUrl": "https://www.isconthal.com/gallery/"
   },
   {
     "id": "swad",
@@ -205,6 +234,7 @@
     "menuUrl": "https://www.swadkutir.in/menu",
     "sourceType": "Official menu",
     "menuNote": "Full published menu at the source; branch availability must be confirmed.",
-    "checked": "2026-12-17"
+    "checked": "2026-12-17",
+    "photoIndex": 15
   }
 ]
