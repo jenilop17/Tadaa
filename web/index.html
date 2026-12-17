@@ -11,6 +11,7 @@
 <a class="brand" href="/" aria-label="Tadaa home">tadaa<span>!</span></a>
 <div class="location"><span class="pin">●</span><div><small>Delivering in</small><label class="sr-only" for="city">Sample city</label><select id="city"><option>Ahmedabad</option><option>Anand</option><option>Vadodara</option></select></div></div>
 <nav aria-label="Main navigation" class="nav-links"><button data-view="menu" class="nav-btn active">Explore</button><button data-view="orders" class="nav-btn">My orders</button><button data-view="kitchen" class="nav-btn">Kitchen demo</button></nav>
+<button class="account-btn" id="account-button" type="button">Sign up</button>
 <button class="cart-top" id="cart-top" aria-label="Open basket">Basket <span id="nav-count">0</span></button>
 </div></header>
 <main>
@@ -20,6 +21,10 @@
 <div class="hero-copy"><p class="hero-tag">IT'S ALWAYS FOOD O'CLOCK.</p><h1>Good food.<br><span>Good mood.</span></h1><p>From quick bites to proper comfort food, your next favourite is just a few taps away.</p><button class="hero-btn" id="browse">Explore the menu</button></div>
 <div class="hero-photo"><img src="/assets/dish-2.jpg" alt="Fresh margherita pizza with basil"><div class="hero-note"><span>Fresh picks</span><strong>Made for your cravings</strong></div></div>
 </div>
+<section class="earn-panel" aria-labelledby="earn-title">
+<div class="earn-copy"><span class="earn-kicker">EARN WITH TADAA!</span><h2 id="earn-title">Unlock your earning potential.</h2><p>Love to cook? Join as a future restaurant partner and discover new ways to grow your food business.</p><p class="earn-disclaimer">Partner programme in development. Earnings depend on actual orders and business costs; no guaranteed income.</p></div>
+<div class="earn-action"><button class="earn-cta" id="earn-signup" type="button">Sign up with email</button><button class="earn-link" id="diner-signup" type="button">Join as a food lover</button></div>
+</section>
 <section class="categories" aria-label="Food categories">
 <div class="section-top"><div><h2>What are you craving?</h2><p>Find a little something for every mood.</p></div></div>
 <div class="category-strip" id="category-strip"></div>
@@ -37,14 +42,30 @@
 </aside>
 </div>
 </section>
-<section id="orders-view" hidden><div class="page-heading"><h1>Your orders</h1><p>Keep track of your demo orders in one place.</p><button class="secondary" id="refresh-orders">Refresh</button></div><div id="orders-list" class="orders-list" aria-live="polite"></div></section>
-<section id="kitchen-view" hidden><div class="page-heading"><h1>Kitchen demo</h1><p>Practice accepting, preparing and completing your own sample orders. This is not a live restaurant dashboard.</p><button class="secondary" id="refresh-kitchen">Refresh queue</button></div><div id="kitchen-list" class="orders-list" aria-live="polite"></div></section>
+<section id="orders-view" hidden><div class="page-heading"><h1>Your orders</h1><p id="orders-description">Keep track of your demo orders in one place.</p><button class="secondary" id="refresh-orders">Refresh</button></div><div id="orders-list" class="orders-list" aria-live="polite"></div></section>
+<section id="kitchen-view" hidden><div class="page-heading"><h1>Kitchen demo</h1><p>Practice accepting, preparing and completing browser-only sample orders. Account orders are separate. This is not a live restaurant dashboard.</p><button class="secondary" id="refresh-kitchen">Refresh queue</button></div><div id="kitchen-list" class="orders-list" aria-live="polite"></div></section>
 </main>
 <footer><span class="brand foot-brand">tadaa<span>!</span></span><p>Good food, good mood. <span class="footer-note">Independent demo · No live restaurant affiliations.</span></p><span>© Tadaa!</span></footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <button id="mobile-cart" class="mobile-cart" hidden><span id="mobile-cart-count"></span><span id="mobile-cart-total"></span></button>
 <dialog id="checkout-dialog"><div class="dialog-top"><h2>Almost time to eat!</h2><button type="button" class="icon-btn" id="close-checkout" aria-label="Close checkout">×</button></div>
-<p class="dialog-info">This places a test order only. No payment, personal address, or actual delivery required.</p>
+<p class="dialog-info" id="checkout-info">This places a test order only. No payment, personal address, or actual delivery required.</p>
 <form id="order-form"><fieldset><legend>How would you like your meal?</legend><label class="fulfill"><input type="radio" name="fulfillment" value="delivery" checked><span><strong>Delivery</strong><small>Simulated doorstep delivery · ₹35</small></span></label><label class="fulfill"><input type="radio" name="fulfillment" value="pickup"><span><strong>Pickup</strong><small>Simulated restaurant pickup · Free</small></span></label></fieldset><div id="checkout-summary" class="summary"></div><p id="checkout-error" class="error" role="alert"></p><button class="primary" id="place-order" type="submit">Place demo order</button></form></dialog>
-<script src="/app.js" defer></script>
+<dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">
+<div class="dialog-top"><h2 id="account-title">Join Tadaa!</h2><button type="button" class="icon-btn" id="close-account" aria-label="Close sign up">×</button></div>
+<div id="account-signed-out">
+<p id="account-intro" class="dialog-info">Create a free account using your email address.</p>
+<div class="account-tabs" role="group" aria-label="Account action"><button type="button" id="signup-tab" class="active" aria-pressed="true">Sign up</button><button type="button" id="signin-tab" aria-pressed="false">Sign in</button></div>
+<form id="account-form">
+<fieldset id="account-role-group"><legend>I'm joining as</legend><div class="account-roles"><label><input type="radio" name="account-role" value="diner" checked><span>Food lover</span></label><label><input type="radio" name="account-role" value="restaurant"><span>Restaurant partner</span></label></div></fieldset>
+<label class="email-label" for="account-email">Email address</label><input id="account-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+<p class="auth-hint">When registration opens, a secure sign-in link will be sent to your email. No password needed. Restaurant access requires separate verification.</p>
+<p class="auth-hint" id="auth-provider-note">Email registration is being set up. It is not accepting sign-ups yet.</p>
+<p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite"></p>
+<button type="submit" class="primary" id="email-submit">Send sign-up link</button>
+</form>
+</div>
+<div id="account-signed-in" hidden><p class="signed-in-label">You're signed in as</p><p id="signed-in-email" class="signed-in-email"></p><p class="auth-hint">Your Tadaa! account is for early access. Live orders and partner onboarding are not enabled yet.</p><button type="button" class="secondary" id="sign-out">Sign out</button></div>
+</dialog>
+<script src="/auth-config.js" defer></script><script src="/auth.js" defer></script><script src="/cloud-orders.js" defer></script><script src="/app.js" defer></script>
 </body></html>

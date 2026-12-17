@@ -16,4 +16,21 @@ The demo uses Indian rupee amounts and sample Gujarat cities. Production require
 
 ## Public browser-only demo
 
-GitHub Pages can host the static evaluation build from `main` → `/docs`. Run `node scripts/build-static.mjs` to rebuild it. This version stores sample orders only in the viewer's browser and does not contact a server. It is for testing the workflow, not receiving real customer orders. The separate Worker backend is the server-backed version.
+GitHub Pages can host the static evaluation build from `main` → `/docs`. Run `node scripts/build-static.mjs` to rebuild it. Guest orders remain on the viewer's device. After email sign-in is configured, signed-in customers can save demo orders in the separate Supabase database. It is for testing the workflow, not receiving real customer orders. The separate Worker backend is the server-backed version.
+
+## Email accounts (free Supabase project)
+
+The homepage has a restaurant-partner early access CTA and an account dialog for food lovers or prospective partners. No password, payment information or delivery address is collected. Account intent is metadata only, **never merchant authorization**.
+
+Project: https://supabase.com/dashboard/project/egikayuzvzsunzxccqgw
+
+Before enabling public registration:
+
+1. In Authentication → [URL Configuration](https://supabase.com/dashboard/project/egikayuzvzsunzxccqgw/auth/url-configuration), set both Site URL and allowed redirect URL to `https://jenilop17.github.io/Tadaa/`. Keep email confirmation enabled.
+2. Supabase's default SMTP is restricted to authorized team email addresses, and is rate-limited. Configure a suitable mail provider and verified sender before public registration; see https://supabase.com/docs/guides/auth/auth-smtp. Do not add paid services without approval.
+3. Set `enabled: true` in `web/auth-config.js` after the redirect settings are verified. Set `publicEmailDelivery: true` **only** after production email delivery has been confirmed. Rebuild the Pages demo and commit. Test by signing in using an authorized test address. Until enabled, the form intentionally does not submit or store email.
+4. The browser validates the email-confirmed user against Supabase before marking them signed in. Tokens remain limited to the browser tab session and expire; a fresh link is required after expiration. Never ship a Supabase service-role or secret key.
+
+## Account-linked demo orders
+
+`supabase/migrations/20261217_demo_orders.sql` creates an owner-scoped RLS order table, a private sample catalog, and an authenticated-only order-placement RPC using server prices, bounded quantities, request idempotency, and a 100-order per-account test cap. Customers cannot directly insert or edit order rows. Account orders remain simulated (status placed), separate from the guest kitchen sandbox. No real delivery or payment is triggered. The public frontend falls back to the guest-local demo only when signed out; a failed account-order request is reported, not silently placed locally.

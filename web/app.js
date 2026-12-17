@@ -5,11 +5,12 @@ const money=n=>"₹"+Number(n).toLocaleString("en-IN");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const states=["placed","accepted","preparing","ready","completed"];
 const labels={placed:"Order placed",accepted:"Accepted",preparing:"Preparing",ready:"Ready",completed:"Completed",cancelled:"Cancelled"};
-let menu=[],category="All",basket={},view="menu",toastTimer,requestKey=null;
+let menu=[],category="All",basket={},view="menu",toastTimer,requestKey=null,ordersLoad=0;
 try{const b=JSON.parse(localStorage.getItem("tadaa-basket-v1")||"{}");if(b&&typeof b==="object"&&!Array.isArray(b))basket=b;const city=localStorage.getItem("tadaa-city");if([...$("#city").options].some(o=>o.value===city))$("#city").value=city}catch{}
 function save(){try{localStorage.setItem("tadaa-basket-v1",JSON.stringify(basket))}catch{}}
 function toast(s){$("#toast").textContent=s;$("#toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#toast").classList.remove("show"),2500)}
 async function api(path,options={}){
+  if(window.tadaaCloudOrders?.available() && view!=="kitchen" && path==="/orders"){return options.method==="POST"?window.tadaaCloudOrders.place(options.body):window.tadaaCloudOrders.list();}
   const response=await fetch("/api"+path,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
   let data;try{data=await response.json()}catch{throw new Error("Unable to reach the demo ordering service. Please refresh.")}
   if(!response.ok)throw new Error(data.error||"Something went wrong. Try again.");return data;
@@ -49,13 +50,13 @@ function change(id,delta){
  if(old===0&&n>0)toast("Added to your basket");
 }
 function setView(v){
- view=v;for(const k of ["menu","orders","kitchen"]){$("#"+k+"-view").hidden=k!==v;const btn=$('[data-view="'+k+'"]');btn.classList.toggle("active",k===v);btn.setAttribute("aria-current",k===v?"page":"false")}
+ view=v;ordersLoad++;for(const k of ["menu","orders","kitchen"]){$("#"+k+"-view").hidden=k!==v;const btn=$('[data-view="'+k+'"]');btn.classList.toggle("active",k===v);btn.setAttribute("aria-current",k===v?"page":"false")}
  $("#basket").classList.remove("open");renderBasket();if(v!=="menu")loadOrders(v);window.scrollTo({top:0,behavior:"instant"});
 }
 function openBasket(){if(view!=="menu")setView("menu");$("#basket").classList.add("open");if(innerWidth>760)$("#basket").scrollIntoView({block:"nearest",behavior:"smooth"});}
 function currentMethod(){return $("#order-form").elements.fulfillment.value}
 function refreshSummary(){$("#checkout-summary").innerHTML=summary(totals(currentMethod()))}
-function openCheckout(){if(!rows().length)return;$("#checkout-error").textContent="";refreshSummary();$("#checkout-dialog").showModal();}
+function openCheckout(){if(!rows().length)return;$("#checkout-info").textContent=window.tadaaCloudOrders?.available()?"This saves a test order to your account. No payment, personal address, or actual delivery required.":"This places a test order only. No payment, personal address, or actual delivery required.";$("#checkout-error").textContent="";refreshSummary();$("#checkout-dialog").showModal();}
 function orderCard(o,kitchen){
  const active=states.indexOf(o.status);
  const next=active>=0&&active<states.length-1?states[active+1]:null;
@@ -63,9 +64,11 @@ function orderCard(o,kitchen){
  return '<article class="order-card"><div class="order-head"><h3>Order #'+esc(o.id.slice(0,8).toUpperCase())+'</h3><span class="order-status '+esc(o.status)+'">'+esc(labels[o.status]||o.status)+'</span></div><p class="order-meta">'+esc(o.city)+' · '+esc(o.fulfillment==="delivery"?"Demo delivery":"Demo pickup")+' · '+esc(when)+'</p>'+o.lines.map(x=>'<div class="order-line"><span>'+esc(x.qty)+' × '+esc(x.name)+' <small>('+esc(x.restaurant)+')</small></span><strong>'+money(x.price*x.qty)+'</strong></div>').join("")+'<div class="order-line"><span>Demo delivery fee</span><span>'+money(o.delivery_fee)+'</span></div><div class="order-total"><span>Total</span><span>'+money(o.total)+'</span></div>'+(o.status==="cancelled"?'':'<div class="timeline" aria-label="Order progress: '+esc(labels[o.status])+'">'+states.map((_,i)=>'<span class="'+(i<=active?"done":"")+'"></span>').join("")+'</div>')+(kitchen&&next?'<div class="order-actions"><button class="primary" data-order="'+esc(o.id)+'" data-status="'+esc(next)+'">'+esc({accepted:"Accept order",preparing:"Start preparing",ready:"Mark ready",completed:"Complete order"}[next])+'</button>'+(['placed','accepted'].includes(o.status)?'<button class="secondary" data-order="'+esc(o.id)+'" data-status="cancelled">Cancel demo order</button>':'')+'</div>':'')+'</article>';
 }
 async function loadOrders(v){
+ const loadId=++ordersLoad;
+ if(v==="orders")$("#orders-description").textContent=window.tadaaCloudOrders?.available()?"Your account’s saved test orders. No live deliveries or charges.":"Your sample orders saved on this device.";
  const el=$("#"+v+"-list");el.innerHTML='<div class="no-results">Loading saved orders…</div>';
- try{const d=await api("/orders");if(view!==v)return;const items=d.orders||[];el.innerHTML=items.length?items.map(o=>orderCard(o,v==="kitchen")).join(""):'<div class="no-results"><strong>No demo orders yet.</strong><p>Choose something delicious, then place your first test order.</p><button class="secondary" data-view="menu" style="margin-top:12px">Explore the menu</button></div>'}
- catch(e){el.innerHTML='<p class="error">'+esc(e.message)+'</p>'}
+ try{const d=await api("/orders");if(view!==v||loadId!==ordersLoad)return;const items=d.orders||[];el.innerHTML=items.length?items.map(o=>orderCard(o,v==="kitchen")).join(""):'<div class="no-results"><strong>No demo orders yet.</strong><p>Choose something delicious, then place your first test order.</p><button class="secondary" data-view="menu" style="margin-top:12px">Explore the menu</button></div>'}
+ catch(e){if(view!==v||loadId!==ordersLoad)return;el.innerHTML='<p class="error">'+esc(e.message)+'</p>'}
 }
 document.addEventListener("click",async ev=>{
  const b=ev.target.closest("button");if(!b)return;
@@ -80,6 +83,7 @@ $("#city").onchange=()=>{try{localStorage.setItem("tadaa-city",$("#city").value)
 $("#cart-top").onclick=openBasket;$("#mobile-cart").onclick=openBasket;$("#close-basket").onclick=()=>$("#basket").classList.remove("open");
 $("#browse").onclick=()=>$(".categories").scrollIntoView({behavior:"smooth"});$("#checkout").onclick=openCheckout;$("#close-checkout").onclick=()=>$("#checkout-dialog").close();
 $("#order-form").addEventListener("change",()=>{requestKey=null;refreshSummary()});
+window.addEventListener("tadaa:authchange",()=>{requestKey=null;if(view==="orders")loadOrders("orders");});
 $("#refresh-orders").onclick=()=>loadOrders("orders");$("#refresh-kitchen").onclick=()=>loadOrders("kitchen");
 $("#order-form").addEventListener("submit",async ev=>{
  ev.preventDefault();if(!rows().length)return;const b=$("#place-order");b.disabled=true;b.textContent="Placing demo order…";$("#checkout-error").textContent="";

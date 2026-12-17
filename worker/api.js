@@ -21,7 +21,7 @@ async function handle(request,env) {
  if(!path.startsWith("/api/")){
    if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method not allowed",{status:405});
    const asset=ASSETS[path];if(!asset)return new Response("Not found",{status:404});
-   return new Response(request.method==="HEAD"?null:asset.encoding==="base64"?Uint8Array.from(atob(asset.content),c=>c.charCodeAt(0)):asset.content,{headers:{"Content-Type":asset.type,"X-Content-Type-Options":"nosniff","Cache-Control":path==="/"?"no-store":"public, max-age=3600","Content-Security-Policy":"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'self' https://chatgpt.com https://*.chatgpt.com; base-uri 'none'; form-action 'self'"}});
+   return new Response(request.method==="HEAD"?null:asset.encoding==="base64"?Uint8Array.from(atob(asset.content),c=>c.charCodeAt(0)):asset.content,{headers:{"Content-Type":asset.type,"X-Content-Type-Options":"nosniff","Cache-Control":path==="/"?"no-store":"public, max-age=3600","Content-Security-Policy":"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://egikayuzvzsunzxccqgw.supabase.co; frame-ancestors 'self' https://chatgpt.com https://*.chatgpt.com; base-uri 'none'; form-action 'self'"}});
  }
  const owner=request.headers.get("oai-authenticated-user-id");
  if(!owner)return fail("Sign in to save your demo orders.",401);
