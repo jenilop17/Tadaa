@@ -57,3 +57,6 @@ All 16 restaurant cards now have distinct illustrative photography and 385 menu 
 
 ### Discovery and share links
 The homepage slideshow now supports touch swipes, arrow keys and a playback progress indicator. The four photo-based craving shortcuts filter the restaurant directory against reference menu names/categories and cuisine descriptions (not live dish availability). Restaurant favourites are stored locally on the device, and the "Saved restaurants" filter shows them. Share buttons provide a copyable site URL or a restaurant-specific URL such as `?restaurant=toroni`; sharing does not include the basket, customer data, or account state.
+
+### Marketplace experience
+Tadaa's original marketplace layout includes a global restaurant/dish search, eight cuisine shortcuts, order-preview/dining-guide/saved views, neighbourhood and reference-price filters, sorted menus, a mobile bottom navigation, delivery/pickup preview, a clear-basket confirmation and an order-again flow. Prices are published item references, not live quotes. Source-only venues are not included in the order-preview view; no real availability, paid placement, or ratings are invented.
