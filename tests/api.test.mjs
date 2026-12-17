@@ -57,3 +57,20 @@ test("all reference menu items and restaurants have photographic tiles",async()=
  assert.equal(credits.status,200);
  assert.match(await credits.response.text(),/Pexels/);
 });
+
+test("every listed restaurant has a searchable priced menu and can place a demo item",async()=>{
+ const {data}=await call("/api/menu",{owner:null});
+ assert.equal(data.restaurants.length,16);
+ assert.ok(data.menu.length>=1800);
+ assert.equal(new Set(data.menu.map(m=>m.id)).size,data.menu.length);
+ for(const r of data.restaurants){
+  const items=data.menu.filter(m=>m.restaurantId===r.id);
+  assert.ok(items.length>0,r.name);
+  assert.ok(items.every(m=>Number.isInteger(m.price)&&m.price>0&&m.name&&m.category),r.name);
+  assert.match(r.menuUrl,/^https:\/\//);
+  const dish=items[0];
+  const res=await call("/api/orders",{owner:"catalog-test-"+r.id,method:"POST",data:{request_id:crypto.randomUUID(),city:"Ahmedabad",fulfillment:"pickup",items:[{id:dish.id,qty:1}]}});
+  assert.equal(res.status,201,r.name);
+  assert.equal(res.data.order.total,dish.price,r.name);
+ }
+});

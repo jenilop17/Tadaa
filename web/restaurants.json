@@ -38,8 +38,8 @@
     "color": "terra",
     "veg": true,
     "menuUrl": "https://cdn.sanity.io/files/a51mv4tc/production/fa60316674e1143200a2848abe7ad1c2845fe803.pdf",
-    "sourceType": "Official branch menu PDF",
-    "menuNote": "Sindhu Bhavan’s separate 34-page published menu. Use the PDF for branch-specific prices and options.",
+    "sourceType": "Official menu PDF",
+    "menuNote": "Published Sindhu Bhavan branch food and beverage prices, excluding GST. See the full PDF for options and current prices.",
     "checked": "2026-12-17",
     "photoIndex": 2,
     "galleryUrl": "https://www.thehouseofmakeba.com/location/sindhubhavan-road-ahmedabad"
@@ -52,12 +52,13 @@
     "kind": "Premium dining",
     "color": "olive",
     "veg": true,
-    "menuUrl": "https://undertheneemtrees.com/wings/neem-county",
-    "sourceType": "Official venue and menu",
-    "menuNote": "Visit the digital menu on the venue website.",
+    "menuUrl": "https://indiarestros.com/r/neem-county-bodakdev-87sg002101/menu",
+    "sourceType": "Published reference menu",
+    "menuNote": "Published menu snapshot dated 12 Oct 2026. Restaurant has not confirmed delivery prices, variants or current availability.",
     "checked": "2026-12-17",
     "photoIndex": 3,
-    "galleryUrl": "https://undertheneemtrees.com/wings/neem-county"
+    "galleryUrl": "https://undertheneemtrees.com/wings/neem-county",
+    "officialMenuUrl": "https://undertheneemtrees.com/wings/neem-county"
   },
   {
     "id": "agashiye",
@@ -67,12 +68,13 @@
     "kind": "Heritage dining",
     "color": "gold",
     "veg": true,
-    "menuUrl": "https://houseofmg.com/eat/agashiye/",
-    "sourceType": "Official venue and menu",
-    "menuNote": "Daily changing thalis. Confirm current takeaway menu and prices with the venue.",
+    "menuUrl": "https://www.swiggy.com/city/ahmedabad/agashiye-the-house-of-mg-sidi-saiyed-jali-bapunagar-rest72958",
+    "sourceType": "Published reference menu",
+    "menuNote": "Published Agashiye delivery reference (listing delivery zone: Bapunagar); Lal Darwaja dine-in prices and daily rotating thali may differ. See the official venue for details.",
     "checked": "2026-12-17",
     "photoIndex": 4,
-    "galleryUrl": "https://houseofmg.com/eat/agashiye/"
+    "galleryUrl": "https://houseofmg.com/eat/agashiye/",
+    "officialMenuUrl": "https://houseofmg.com/eat/agashiye/"
   },
   {
     "id": "secret-kitchen",
@@ -81,10 +83,10 @@
     "cuisine": "Modern Indian · global",
     "kind": "Premium dining",
     "color": "wine",
-    "veg": null,
-    "menuUrl": "https://www.zomato.com/ahmedabad/the-secret-kitchen-bodakdev/menu",
-    "sourceType": "Public third-party menu",
-    "menuNote": "Full source menu available; prices and ordering still need partner confirmation.",
+    "veg": true,
+    "menuUrl": "https://indiarestros.com/r/the-secret-kitchen-bodakdev-3xpy6p1q31/menu",
+    "sourceType": "Published reference menu",
+    "menuNote": "Published menu snapshot dated 14 Oct 2026. Restaurant has not confirmed delivery prices, variants or current availability.",
     "checked": "2026-12-17",
     "photoIndex": 5,
     "galleryUrl": "https://www.zomato.com/ahmedabad/the-secret-kitchen-bodakdev/photos"
@@ -97,9 +99,9 @@
     "kind": "Premium dining",
     "color": "gold",
     "veg": true,
-    "menuUrl": "https://www.zomato.com/ahmedabad/650-the-global-kitchen-ambavadi/menu",
-    "sourceType": "Public third-party menu",
-    "menuNote": "Full source menu available; prices and ordering still need partner confirmation.",
+    "menuUrl": "https://indiarestros.com/r/the-global-kitchen-ambavadi-trhnnf8qhd/menu",
+    "sourceType": "Published reference menu",
+    "menuNote": "Published menu snapshot dated 14 Oct 2026. Restaurant has not confirmed delivery prices, variants or current availability.",
     "checked": "2026-12-17",
     "photoIndex": 6,
     "galleryUrl": "https://www.zomato.com/ahmedabad/650-the-global-kitchen-ambavadi/photos"
@@ -112,12 +114,13 @@
     "kind": "Experiential dining",
     "color": "wine",
     "veg": true,
-    "menuUrl": "https://undertheneemtrees.com/wings/neem-dream",
-    "sourceType": "Official venue and menu",
-    "menuNote": "Tasting menus may change; not available for demo delivery.",
+    "menuUrl": "https://indiarestros.com/r/neem-dream-bodakdev-213gf2z92w/menu",
+    "sourceType": "Published reference menu",
+    "menuNote": "Published menu snapshot dated 12 Oct 2026. Restaurant has not confirmed delivery prices, variants or current availability.",
     "checked": "2026-12-17",
     "photoIndex": 7,
-    "galleryUrl": "https://undertheneemtrees.com/wings/neem-dream"
+    "galleryUrl": "https://undertheneemtrees.com/wings/neem-dream",
+    "officialMenuUrl": "https://undertheneemtrees.com/wings/neem-dream"
   },
   {
     "id": "neem-chowk",
@@ -127,12 +130,13 @@
     "kind": "Heritage dining",
     "color": "gold",
     "veg": true,
-    "menuUrl": "https://undertheneemtrees.com/wings/neem-chowk",
-    "sourceType": "Official venue and menu",
-    "menuNote": "Visit the official digital menu.",
+    "menuUrl": "https://indiarestros.com/r/neem-chowk-bodakdev-gdv9azfmkb/menu",
+    "sourceType": "Published reference menu",
+    "menuNote": "Published menu snapshot dated 12 Oct 2026. Restaurant has not confirmed delivery prices, variants or current availability.",
     "checked": "2026-12-17",
     "photoIndex": 8,
-    "galleryUrl": "https://undertheneemtrees.com/wings/neem-chowk"
+    "galleryUrl": "https://undertheneemtrees.com/wings/neem-chowk",
+    "officialMenuUrl": "https://undertheneemtrees.com/wings/neem-chowk"
   },
   {
     "id": "blue-oven",
@@ -156,10 +160,10 @@
     "cuisine": "Gujarati · café",
     "kind": "Heritage dining",
     "color": "olive",
-    "veg": null,
+    "veg": true,
     "menuUrl": "https://houseofmg.com/wp-content/uploads/2025/06/GREEN_HOUSE_MENU_WEEKDAY.pdf",
     "sourceType": "Official menu PDF",
-    "menuNote": "Weekday menu PDF; confirm current prices and weekend menu.",
+    "menuNote": "Official weekday menu; standard portions and selected priced variants shown. Weekend menus, extras, taxes and current availability may differ.",
     "checked": "2026-12-17",
     "photoIndex": 10
   },
@@ -171,12 +175,13 @@
     "kind": "Artisan dining",
     "color": "wine",
     "veg": null,
-    "menuUrl": "https://www.theprojectcafe.co/ahmedabad-75",
-    "sourceType": "Official venue",
-    "menuNote": "Visit the official venue for the latest menu.",
+    "menuUrl": "https://indiarestros.com/r/the-project-cafe-ambavadi-qg8x36y6fc/menu",
+    "sourceType": "Published reference menu",
+    "menuNote": "Published menu snapshot dated 14 Oct 2026. Restaurant has not confirmed delivery prices, variants or current availability.",
     "checked": "2026-12-17",
     "photoIndex": 11,
-    "galleryUrl": "https://www.theprojectcafe.co/ahmedabad-75"
+    "galleryUrl": "https://www.theprojectcafe.co/ahmedabad-75",
+    "officialMenuUrl": "https://www.theprojectcafe.co/ahmedabad-75"
   },
   {
     "id": "tomatos",
@@ -186,9 +191,9 @@
     "kind": "Destination dining",
     "color": "terra",
     "veg": null,
-    "menuUrl": "https://www.zomato.com/ahmedabad/tomatos-c-g-road",
-    "sourceType": "Public third-party listing",
-    "menuNote": "See the menu on the listed venue page.",
+    "menuUrl": "https://indiarestros.com/r/tomato-s-c-g-road-nj2agv615d/menu",
+    "sourceType": "Published reference menu",
+    "menuNote": "Published menu snapshot dated 12 Oct 2026. Restaurant has not confirmed delivery prices, variants or current availability.",
     "checked": "2026-12-17",
     "photoIndex": 12,
     "galleryUrl": "https://www.zomato.com/ahmedabad/tomatos-c-g-road"
@@ -233,7 +238,7 @@
     "veg": true,
     "menuUrl": "https://www.swadkutir.in/menu",
     "sourceType": "Official menu",
-    "menuNote": "Full published menu at the source; branch availability must be confirmed.",
+    "menuNote": "Published official menu prices; options, taxes and current availability may differ.",
     "checked": "2026-12-17",
     "photoIndex": 15
   }
