@@ -1,4 +1,4 @@
-const cities=new Set(["Ahmedabad","Anand","Vadodara"]);
+const cities=new Set(["Ahmedabad"]);
 const transitions={placed:["accepted","cancelled"],accepted:["preparing","cancelled"],preparing:["ready"],ready:["completed"],completed:[],cancelled:[]};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
@@ -16,7 +16,7 @@ async function body(request){
 function sameOrigin(request){const origin=request.headers.get("origin");return !origin||origin===new URL(request.url).origin}
 async function handle(request,env) {
  const url=new URL(request.url),path=url.pathname;
- if(request.method==="GET"&&path==="/api/menu")return js({menu:MENU,cities:[...cities],demo:true});
+ if(request.method==="GET"&&path==="/api/menu")return js({restaurants:RESTAURANTS,menu:MENU,cities:[...cities],demo:true});
  if(path==="/api/health"&&request.method==="GET")return js({ok:true,demo:true});
  if(!path.startsWith("/api/")){
    if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method not allowed",{status:405});
@@ -34,13 +34,13 @@ async function handle(request,env) {
   }
   if(path==="/api/orders"&&request.method==="POST"){
    let b;try{b=await body(request)}catch{return fail("Invalid order request.")}
-   if(!uuid.test(b.request_id||"")||!cities.has(b.city)||!["delivery","pickup"].includes(b.fulfillment)||!Array.isArray(b.items)||b.items.length<1||b.items.length>MENU.length)return fail("Please check your basket and city.");
+   if(!uuid.test(b.request_id||"")||!cities.has(b.city)||!["delivery","pickup"].includes(b.fulfillment)||!Array.isArray(b.items)||b.items.length<1||b.items.length>20)return fail("Please check your basket and city.");
    const prior=await env.DB.prepare("SELECT * FROM orders WHERE owner_id=? AND request_id=?").bind(owner,b.request_id).first();
    if(prior)return js({order:orderView(prior),demo:true});
-   const lines=[],seen=new Set();
+   const lines=[],seen=new Set();let restaurantId;
    for(const item of b.items){
     if(!item||typeof item.id!=="string"||!Number.isInteger(item.qty)||item.qty<1||item.qty>10||seen.has(item.id))return fail("Invalid basket quantity.");
-    const dish=MENU.find(d=>d.id===item.id);if(!dish)return fail("Dish not found.");seen.add(item.id);
+    const dish=MENU.find(d=>d.id===item.id);if(!dish)return fail("Dish not found.");if(restaurantId&&restaurantId!==dish.restaurantId)return fail("Choose one restaurant per basket.");restaurantId=dish.restaurantId;seen.add(item.id);
     lines.push({id:dish.id,name:dish.name,restaurant:dish.restaurant,price:dish.price,qty:item.qty});
    }
    const subtotal=lines.reduce((a,x)=>a+x.price*x.qty,0),fee=b.fulfillment==="delivery"?35:0,total=subtotal+fee;

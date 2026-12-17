@@ -5,7 +5,7 @@ const money=n=>"₹"+Number(n).toLocaleString("en-IN");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const states=["placed","accepted","preparing","ready","picked_up","delivering","completed"];
 const labels={placed:"Order placed",accepted:"Accepted",preparing:"Preparing",ready:"Ready",completed:"Completed",cancelled:"Cancelled"};
-let menu=[],category="All",basket={},view="menu",toastTimer,requestKey=null,ordersLoad=0;
+let menu=[],restaurants=[],category="All",menuCategory="All",activeRestaurant=null,pendingItem=null,basket={},view="menu",toastTimer,requestKey=null,ordersLoad=0;
 try{const b=JSON.parse(localStorage.getItem("tadaa-basket-v1")||"{}");if(b&&typeof b==="object"&&!Array.isArray(b))basket=b;const city=localStorage.getItem("tadaa-city");if([...$("#city").options].some(o=>o.value===city))$("#city").value=city}catch{}
 function save(){try{localStorage.setItem("tadaa-basket-v1",JSON.stringify(basket))}catch{}}
 function toast(s){$("#toast").textContent=s;$("#toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#toast").classList.remove("show"),2500)}
@@ -19,22 +19,47 @@ function rows(){return menu.flatMap(item=>Number.isInteger(basket[item.id])&&bas
 function totals(method="delivery"){const r=rows();const subtotal=r.reduce((a,b)=>a+b.price*b.qty,0),count=r.reduce((a,b)=>a+b.qty,0),fee=count&&method==="delivery"?35:0;return {subtotal,count,fee,total:subtotal+fee}}
 function qty(item,amount){return '<div class="qty"><button data-delta="-1" data-id="'+esc(item.id)+'" aria-label="Remove one '+esc(item.name)+'">−</button><span>'+amount+'</span><button data-delta="1" data-id="'+esc(item.id)+'" aria-label="Add one '+esc(item.name)+'">+</button></div>'}
 function summary(t){return '<div class="summary-row"><span>Subtotal</span><strong>'+money(t.subtotal)+'</strong></div><div class="summary-row"><span>Demo delivery fee</span><strong>'+money(t.fee)+'</strong></div><div class="summary-row total"><span>Total</span><span>'+money(t.total)+'</span></div>'}
+const filters=["All","Premium dining","Heritage dining","Artisan dining","Ahmedabad classics","Veg restaurants","Menu available in Tadaa"];
 function renderCategories(){
- const cats=["All",...new Set(menu.map(x=>x.category))];
- $("#category-strip").innerHTML=cats.map(c=>'<button class="category-card '+(c===category?"active":"")+'" data-category="'+esc(c)+'" aria-pressed="'+String(c===category)+'">'+(c==="All"?'<span class="all-icon">✳</span>':'<img src="/assets/'+esc(menu.find(x=>x.category===c).image)+'" alt="">')+'<span>'+esc(c==="All"?"All food":c)+'</span></button>').join("");
+ $("#category-strip").innerHTML=filters.map(c=>'<button class="filter-pill '+(c===category?"active":"")+'" data-category="'+esc(c)+'" aria-pressed="'+String(c===category)+'">'+esc(c==="All"?"All restaurants":c)+'</button>').join("");
+}
+function renderDirectory(){
+ const q=$("#search").value.trim().toLowerCase();
+ const matches=restaurants.filter(x=>(category==="All"||(category==="Veg restaurants"?x.veg===true:category==="Menu available in Tadaa"?menu.some(m=>m.restaurantId===x.id):x.kind===category||(category==="Premium dining"&&["Experiential dining","Destination dining"].includes(x.kind))))&&(!q||[x.name,x.area,x.cuisine,x.kind,x.id].join(" ").toLowerCase().includes(q)));
+ $("#result-count").textContent=matches.length+" restaurant"+(matches.length===1?"":"s")+" · Ahmedabad";
+ $("#clear-search").hidden=!q;
+ $("#restaurant-grid").innerHTML=matches.length?matches.map(x=>{
+  const dishes=menu.filter(m=>m.restaurantId===x.id), initials=x.name.replace(/^The /,"").split(/\s+/).filter(t=>/^[A-Za-z0-9]/.test(t)).slice(0,2).map(t=>t[0]).join("");
+  return '<button class="restaurant-card" data-restaurant="'+esc(x.id)+'"><div class="restaurant-art '+esc(x.color)+'" aria-hidden="true"><span class="monogram">'+esc(initials)+'</span><span class="art-type">'+esc(x.kind)+'</span></div><div class="restaurant-info"><h3>'+esc(x.name)+'</h3><p>'+esc(x.cuisine)+'</p><div class="restaurant-meta">'+esc(x.area)+(x.veg===true?' · Vegetarian':'')+'</div><div class="restaurant-bottom"><span>'+esc(dishes.length?dishes.length+" priced items":"Source menu")+'</span><strong>View menu →</strong></div></div></button>';
+ }).join(""):'<div class="no-results">No matching restaurants. Try a different name or filter.</div>';
 }
 function renderMenu(){
- const q=$("#search").value.trim().toLowerCase(),veg=$("#veg-only").checked;
- const matches=menu.filter(x=>(category==="All"||x.category===category)&&(!veg||x.veg)&&(!q||[x.name,x.restaurant,x.category,x.description].join(" ").toLowerCase().includes(q)));
- $("#result-count").textContent=matches.length+" dish"+(matches.length===1?"":"es")+" · 3 sample kitchens";
- $("#clear-search").hidden=!q;
- $("#dish-grid").innerHTML=matches.length?matches.map(x=>'<article class="dish-card"><div class="dish-photo"><img src="/assets/'+esc(x.image)+'" alt="'+esc(x.name)+'" loading="lazy"><span class="time">'+esc(x.time)+'</span></div><div class="dish-info"><div class="restaurant"><span class="veg-dot '+(x.veg?"":"nonveg")+'" role="img" aria-label="'+(x.veg?"Vegetarian":"Nonvegetarian")+'"></span>'+esc(x.restaurant)+'</div><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><div class="dish-bottom"><span class="price">'+money(x.price)+'</span>'+(basket[x.id]>0?qty(x,basket[x.id]):'<button class="add" data-delta="1" data-id="'+esc(x.id)+'" aria-label="Add '+esc(x.name)+'">Add +</button>')+'</div></div></article>').join(""):'<div class="no-results">No matching dishes. Try another search or category.</div>';
+ if(!activeRestaurant)return;
+ const r=restaurants.find(x=>x.id===activeRestaurant);if(!r)return;
+ const items=menu.filter(m=>m.restaurantId===r.id),cats=["All",...new Set(items.map(x=>x.category))];
+ $("#restaurant-header").innerHTML='<div class="restaurant-detail"><p class="venue-type">'+esc(r.kind)+'</p><h2>'+esc(r.name)+'</h2><p>'+esc(r.area)+' · '+esc(r.cuisine)+'</p><p class="source-note">'+esc(r.menuNote)+' No live restaurant orders. Source reviewed '+esc(r.checked)+'.</p><a class="menu-source-link" href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(r.sourceType)+' ↗</a></div>';
+ $("#menu-controls").hidden=!items.length;
+ $("#menu-categories").innerHTML=cats.map(x=>'<button class="filter-pill '+(x===menuCategory?"active":"")+'" data-menu-category="'+esc(x)+'" aria-pressed="'+String(x===menuCategory)+'">'+esc(x==="All"?"Full preview":x)+'</button>').join("");
+ const q=$("#menu-search").value.trim().toLowerCase(),matched=items.filter(x=>(menuCategory==="All"||x.category===menuCategory)&&(!q||[x.name,x.category].join(" ").toLowerCase().includes(q)));
+ if(!items.length){$("#dish-grid").innerHTML='<div class="no-results"><strong>See the restaurant’s menu</strong><p>The published source is linked above. We’re waiting for confirmed menu data before enabling demo basket items here.</p></div>';return}
+ $("#dish-grid").innerHTML=matched.length?[...new Set(matched.map(x=>x.category))].map(c=>'<section class="menu-group"><h3>'+esc(c)+'</h3>'+matched.filter(x=>x.category===c).map(x=>'<div class="menu-row"><div><h4>'+esc(x.name)+'</h4><span class="price">'+money(x.price)+'</span></div>'+(basket[x.id]>0?qty(x,basket[x.id]):'<button class="add" data-delta="1" data-id="'+esc(x.id)+'" aria-label="Add '+esc(x.name)+'">Add +</button>')+'</div>').join("")+'</section>').join(""):'<div class="no-results">No matching dishes. Try another search.</div>';
+}
+function selectRestaurant(id){
+ if(!restaurants.some(x=>x.id===id))return;
+ activeRestaurant=id;menuCategory="All";$("#menu-search").value="";
+ $("#restaurant-directory").hidden=true;$("#restaurant-menu").hidden=false;
+ $(".hero").hidden=true;$(".earn-panel").hidden=true;renderMenu();
+ window.scrollTo({top:0,behavior:"instant"});
+}
+function backToDirectory(scroll=true){
+ activeRestaurant=null;$("#restaurant-directory").hidden=false;$("#restaurant-menu").hidden=true;$(".hero").hidden=false;$(".earn-panel").hidden=false;renderDirectory();
+ if(scroll)$("#restaurant-content").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderBasket(){
  const r=rows(),t=totals();
- $("#basket-items").innerHTML=r.length?r.map(x=>'<div class="cart-item"><img src="/assets/'+esc(x.image)+'" alt=""><div class="cart-info"><strong>'+esc(x.name)+'</strong><small>'+money(x.price*x.qty)+'</small></div>'+qty(x,x.qty)+'</div>').join(""):'<div class="empty"><span class="empty-symbol">◌</span><strong>Nothing in your basket yet</strong><span>Good food is just a tap away.</span></div>';
+ $("#basket-items").innerHTML=r.length?r.map(x=>'<div class="cart-item no-photo"><div class="cart-info"><strong>'+esc(x.name)+'</strong><small>'+money(x.price*x.qty)+'</small></div>'+qty(x,x.qty)+'</div>').join(""):'<div class="empty"><span class="empty-symbol">◌</span><strong>Nothing in your basket yet</strong><span>Good food is just a tap away.</span></div>';
  $("#basket-totals").innerHTML=r.length?'<div class="summary">'+summary(t)+'</div>':"";
- $("#basket-sub").textContent=t.count?t.count+" item"+(t.count===1?"":"s")+" selected":"Make it a good meal.";
+ $("#basket-sub").textContent=t.count?r[0].restaurant+" · "+t.count+" item"+(t.count===1?"":"s"):"Choose a restaurant to begin.";
  $("#nav-count").textContent=t.count;
  $("#checkout").disabled=!t.count;
  $("#checkout").textContent=t.count?"Checkout · "+money(t.total):"Checkout";
@@ -43,7 +68,9 @@ function renderBasket(){
  $("#mobile-cart-total").textContent=money(t.total);
 }
 function change(id,delta){
- if(!menu.some(x=>x.id===id))return;
+ const item=menu.find(x=>x.id===id);if(!item)return;
+ const existing=rows();if(delta>0&&existing.length&&existing[0].restaurantId!==item.restaurantId){pendingItem=id;$("#switch-dialog").showModal();return}
+ if(delta>0&&!basket[id]&&existing.length>=20){toast("A demo basket can contain up to 20 different items.");return}
  let old=Number(basket[id])||0,n=Math.max(0,Math.min(10,old+delta));if(n===old)return;
  if(n)basket[id]=n;else delete basket[id];
  requestKey=null;save();renderMenu();renderBasket();
@@ -56,7 +83,7 @@ function setView(v){
 function openBasket(){if(view!=="menu")setView("menu");$("#basket").classList.add("open");if(innerWidth>760)$("#basket").scrollIntoView({block:"nearest",behavior:"smooth"});}
 function currentMethod(){return $("#order-form").elements.fulfillment.value}
 function refreshSummary(){$("#checkout-summary").innerHTML=summary(totals(currentMethod()))}
-function openCheckout(){if(!rows().length)return;$("#checkout-info").textContent=window.tadaaCloudOrders?.available()?"This saves a test order to your account. No payment, personal address, or actual delivery required.":"This places a test order only. No payment, personal address, or actual delivery required.";$("#checkout-error").textContent="";refreshSummary();$("#checkout-dialog").showModal();}
+function openCheckout(){if(!rows().length)return;$("#checkout-info").textContent=window.tadaaCloudOrders?.available()?"This saves a test order to your account only. No order is sent to the restaurant, and no payment or actual delivery occurs.":"This is a test order only. No order is sent to the restaurant, and no payment or actual delivery occurs.";$("#checkout-error").textContent="";refreshSummary();$("#checkout-dialog").showModal();}
 let displayedOrders=[];
 function riderMap(){
  return '<div class="track-map" aria-label="Illustrated delivery route, not live GPS"><div class="map-block block-a"></div><div class="map-block block-b"></div><div class="map-block block-c"></div><div class="map-block block-d"></div><div class="road road-a"></div><div class="road road-b"></div><div class="road road-c"></div><div class="road road-d"></div><div class="road road-e"></div><div class="road road-f"></div><div class="route-pin rider-origin"><span>↗</span><small>Start</small></div><div class="route-pin kitchen-pin"><span>🍽</span><small>Kitchen</small></div><div class="route-pin customer-pin"><span>⌂</span><small>You</small></div><div class="scooter" aria-hidden="true"><div class="rider-helmet"></div><div class="rider-body"></div><span>🛵</span></div><div class="map-legend">Illustrated route · Not live GPS</div></div>';
@@ -96,14 +123,16 @@ document.addEventListener("click",async ev=>{
  if(b.classList.contains("location-opt")){window.tadaaTracker?.toggleLocation();return}
  if(b.dataset.delta){change(b.dataset.id,Number(b.dataset.delta));return}
  if(b.dataset.view){setView(b.dataset.view);return}
- if(b.dataset.category){category=b.dataset.category;renderCategories();renderMenu();return}
+ if(b.dataset.category){category=b.dataset.category;renderCategories();renderDirectory();return}
+ if(b.dataset.restaurant){selectRestaurant(b.dataset.restaurant);return}
+ if(b.dataset.menuCategory){menuCategory=b.dataset.menuCategory;renderMenu();return}
  if(b.dataset.order){b.disabled=true;try{await api("/orders/status",{method:"POST",body:JSON.stringify({id:b.dataset.order,status:b.dataset.status})});toast("Demo order updated");await loadOrders("kitchen")}catch(e){toast(e.message);b.disabled=false}}
 });
-$("#search").addEventListener("input",renderMenu);$("#veg-only").addEventListener("change",renderMenu);
-$("#clear-search").onclick=()=>{$("#search").value="";renderMenu();$("#search").focus()};
-$("#city").onchange=()=>{try{localStorage.setItem("tadaa-city",$("#city").value)}catch{};requestKey=null;toast("Sample city changed")};
+$("#search").addEventListener("input",renderDirectory);$("#menu-search").addEventListener("input",renderMenu);
+$("#clear-search").onclick=()=>{$("#search").value="";renderDirectory();$("#search").focus()};
+$("#city").onchange=()=>{try{localStorage.setItem("tadaa-city",$("#city").value)}catch{};requestKey=null;toast("Ahmedabad preview")};
 $("#cart-top").onclick=openBasket;$("#mobile-cart").onclick=openBasket;$("#close-basket").onclick=()=>$("#basket").classList.remove("open");
-$("#browse").onclick=()=>$(".categories").scrollIntoView({behavior:"smooth"});$("#checkout").onclick=openCheckout;$("#close-checkout").onclick=()=>$("#checkout-dialog").close();
+$("#browse").onclick=()=>backToDirectory();$("#hero-restaurants").onclick=()=>backToDirectory();$("#back-restaurants").onclick=()=>backToDirectory();$("#cancel-switch").onclick=()=>{pendingItem=null;$("#switch-dialog").close()};$("#confirm-switch").onclick=()=>{const id=pendingItem;pendingItem=null;basket={};save();$("#switch-dialog").close();if(id)change(id,1)};$("#checkout").onclick=openCheckout;$("#close-checkout").onclick=()=>$("#checkout-dialog").close();
 $("#order-form").addEventListener("change",()=>{requestKey=null;refreshSummary()});
 window.addEventListener("tadaa:authchange",()=>{requestKey=null;window.tadaaTracker?.stopLocation();if(view!=="menu")loadOrders(view);});
 $("#refresh-orders").onclick=()=>loadOrders("orders");$("#refresh-kitchen").onclick=()=>loadOrders("kitchen");
@@ -115,4 +144,4 @@ $("#order-form").addEventListener("submit",async ev=>{
   basket={};requestKey=null;save();renderMenu();renderBasket();$("#checkout-dialog").close();setView("orders");toast("Tadaa! Your demo order is placed.");
  }catch(e){$("#checkout-error").textContent=e.message}finally{b.disabled=false;b.textContent="Place demo order"}
 });
-(async()=>{try{const d=await api("/menu");menu=d.menu;for(const k of Object.keys(basket))if(!menu.some(x=>x.id===k)||!Number.isInteger(basket[k])||basket[k]<1||basket[k]>10)delete basket[k];save();renderCategories();renderMenu();renderBasket()}catch(e){$("#dish-grid").innerHTML='<p class="error">'+esc(e.message)+'</p>';$("#result-count").textContent="Menu unavailable"}})();
+(async()=>{try{const d=await api("/menu");menu=d.menu;restaurants=d.restaurants;for(const k of Object.keys(basket))if(!menu.some(x=>x.id===k)||!Number.isInteger(basket[k])||basket[k]<1||basket[k]>10)delete basket[k];const first=rows()[0]?.restaurantId;for(const k of Object.keys(basket))if(menu.find(x=>x.id===k)?.restaurantId!==first)delete basket[k];save();renderCategories();renderDirectory();renderBasket()}catch(e){$("#restaurant-grid").innerHTML='<p class="error">'+esc(e.message)+'</p>';$("#result-count").textContent="Restaurant directory unavailable"}})();
