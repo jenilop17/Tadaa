@@ -5,8 +5,9 @@ const money=n=>"₹"+Number(n).toLocaleString("en-IN");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const states=["placed","accepted","preparing","ready","picked_up","delivering","completed"];
 const labels={placed:"Order placed",accepted:"Accepted",preparing:"Preparing",ready:"Ready",completed:"Completed",cancelled:"Cancelled"};
-let menu=[],restaurants=[],category="All",menuCategory="All",activeRestaurant=null,pendingItem=null,basket={},view="menu",toastTimer,requestKey=null,ordersLoad=0;
+let menu=[],restaurants=[],craving="",savedRestaurants=new Set(),category="All",menuCategory="All",activeRestaurant=null,pendingItem=null,basket={},view="menu",toastTimer,requestKey=null,ordersLoad=0;
 try{const b=JSON.parse(localStorage.getItem("tadaa-basket-v1")||"{}");if(b&&typeof b==="object"&&!Array.isArray(b))basket=b;const city=localStorage.getItem("tadaa-city");if([...$("#city").options].some(o=>o.value===city))$("#city").value=city}catch{}
+try{const ids=JSON.parse(localStorage.getItem("tadaa-favourites-v1")||"[]");if(Array.isArray(ids))savedRestaurants=new Set(ids.filter(x=>typeof x==="string"));}catch{}
 function save(){try{localStorage.setItem("tadaa-basket-v1",JSON.stringify(basket))}catch{}}
 function toast(s){$("#toast").textContent=s;$("#toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#toast").classList.remove("show"),2500)}
 async function api(path,options={}){
@@ -19,7 +20,7 @@ function rows(){return menu.flatMap(item=>Number.isInteger(basket[item.id])&&bas
 function totals(method="delivery"){const r=rows();const subtotal=r.reduce((a,b)=>a+b.price*b.qty,0),count=r.reduce((a,b)=>a+b.qty,0),fee=count&&method==="delivery"?35:0;return {subtotal,count,fee,total:subtotal+fee}}
 function qty(item,amount){return '<div class="qty"><button data-delta="-1" data-id="'+esc(item.id)+'" aria-label="Remove one '+esc(item.name)+'">−</button><span>'+amount+'</span><button data-delta="1" data-id="'+esc(item.id)+'" aria-label="Add one '+esc(item.name)+'">+</button></div>'}
 function summary(t){return '<div class="summary-row"><span>Subtotal</span><strong>'+money(t.subtotal)+'</strong></div><div class="summary-row"><span>Demo delivery fee</span><strong>'+money(t.fee)+'</strong></div><div class="summary-row total"><span>Total</span><span>'+money(t.total)+'</span></div>'}
-const filters=["All","Premium dining","Heritage dining","Artisan dining","Ahmedabad classics","Veg restaurants","Menu available in Tadaa"];
+const filters=["All","Premium dining","Heritage dining","Artisan dining","Ahmedabad classics","Veg restaurants","Menu available in Tadaa","Saved restaurants"];
 function renderCategories(){
  $("#category-strip").innerHTML=filters.map(c=>'<button class="filter-pill '+(c===category?"active":"")+'" data-category="'+esc(c)+'" aria-pressed="'+String(c===category)+'">'+esc(c==="All"?"All restaurants":c)+'</button>').join("");
 }
@@ -29,36 +30,67 @@ function photoStyle(index,cols,rows){
 }
 function restaurantPhoto(x){return '<span class="restaurant-photo" aria-hidden="true" style="'+photoStyle(x.photoIndex,4,4)+'"></span>'}
 function menuThumb(x){return '<span class="menu-thumb" aria-hidden="true" style="'+photoStyle(x.photoIndex,8,9)+'"></span>'}
+// Food discovery uses published reference menu names, plus relevant venue cuisine.
+function foodMatch(r,word){
+ const q=word.toLowerCase(),cuisine=r.cuisine.toLowerCase();
+ return menu.some(m=>m.restaurantId===r.id&&[m.name,m.category].join(" ").toLowerCase().includes(q))||
+ ((q==="pizza"||q==="pasta")&&/italian|pizza|pasta/.test(cuisine))||
+ (q==="thali"&&/thali/.test(cuisine))||(q==="dosa"&&/south indian/.test(cuisine));
+}
+function favouriteButton(r,extra=""){
+ const saved=savedRestaurants.has(r.id);
+ return '<button type="button" class="favourite-btn '+(saved?"is-saved ":"")+extra+'" data-favourite="'+esc(r.id)+'" aria-pressed="'+saved+'" aria-label="'+(saved?"Remove from favourites: ":"Save restaurant: ")+esc(r.name)+'"><span aria-hidden="true">'+(saved?"♥":"♡")+'</span></button>';
+}
 function renderDirectory(){
  const q=$("#search").value.trim().toLowerCase();
- const matches=restaurants.filter(x=>(category==="All"||(category==="Veg restaurants"?x.veg===true:category==="Menu available in Tadaa"?menu.some(m=>m.restaurantId===x.id):x.kind===category||(category==="Premium dining"&&["Experiential dining","Destination dining"].includes(x.kind))))&&(!q||[x.name,x.area,x.cuisine,x.kind,x.id].join(" ").toLowerCase().includes(q)));
+ const matches=restaurants.filter(x=>(category==="All"||(category==="Saved restaurants"?savedRestaurants.has(x.id):category==="Veg restaurants"?x.veg===true:category==="Menu available in Tadaa"?menu.some(m=>m.restaurantId===x.id):x.kind===category||(category==="Premium dining"&&["Experiential dining","Destination dining"].includes(x.kind))))&&(!craving||foodMatch(x,craving))&&(!q||[x.name,x.area,x.cuisine,x.kind,x.id].join(" ").toLowerCase().includes(q)||menu.some(m=>m.restaurantId===x.id&&[m.name,m.category].join(" ").toLowerCase().includes(q))));
  $("#result-count").textContent=matches.length+" restaurant"+(matches.length===1?"":"s")+" · Ahmedabad";
- $("#clear-search").hidden=!q;
+ $("#clear-search").hidden=!q;$("#active-craving").hidden=!craving;$("#active-craving-label").textContent=craving?"Exploring "+craving:"";
  $("#restaurant-grid").innerHTML=matches.length?matches.map(x=>{
   const dishes=menu.filter(m=>m.restaurantId===x.id);
-  return '<button class="restaurant-card" data-restaurant="'+esc(x.id)+'"><div class="restaurant-art '+esc(x.color)+'" aria-hidden="true">'+restaurantPhoto(x)+'<span class="art-type">'+esc(x.kind)+'</span><span class="photo-indicator">Illustrative photo</span></div><div class="restaurant-info"><h3>'+esc(x.name)+'</h3><p>'+esc(x.cuisine)+'</p><div class="restaurant-meta">'+esc(x.area)+(x.veg===true?' · Vegetarian':'')+'</div><div class="restaurant-bottom"><span>'+esc(dishes.length?dishes.length+" priced items":"Source menu")+'</span><strong>View menu →</strong></div></div></button>';
- }).join(""):'<div class="no-results">No matching restaurants. Try a different name or filter.</div>';
+  return '<article class="restaurant-tile"><button class="restaurant-card" data-restaurant="'+esc(x.id)+'"><div class="restaurant-art '+esc(x.color)+'" aria-hidden="true">'+restaurantPhoto(x)+'<span class="art-type">'+esc(x.kind)+'</span><span class="photo-indicator">Illustrative photo</span></div><div class="restaurant-info"><h3>'+esc(x.name)+'</h3><p>'+esc(x.cuisine)+'</p><div class="restaurant-meta">'+esc(x.area)+(x.veg===true?' · Vegetarian':'')+'</div><div class="restaurant-bottom"><span>'+esc(dishes.length?dishes.length+" priced items":"Source menu")+'</span><strong>View menu →</strong></div></div></button>'+favouriteButton(x)+'</article>';
+ }).join(""):'<div class="no-results">'+(category==="Saved restaurants"?"No saved restaurants yet. Tap a heart on any restaurant to save it.":"No matching restaurants. Try a different name or filter.")+'</div>';
+}
+function toggleFavourite(id){
+ const r=restaurants.find(x=>x.id===id);if(!r)return;
+ const saved=savedRestaurants.has(id);
+ if(saved)savedRestaurants.delete(id);else savedRestaurants.add(id);
+ try{localStorage.setItem("tadaa-favourites-v1",JSON.stringify([...savedRestaurants]))}catch{}
+ renderDirectory();if(activeRestaurant)renderMenu();
+ const restored=(activeRestaurant?$("#restaurant-header"):$("#restaurant-grid")).querySelector('[data-favourite="'+id+'"]');
+ restored?.focus();toast(saved?"Removed from favourites":"Saved to favourites");
+}
+function chooseCraving(word){
+ craving=word;category="All";$("#search").value="";renderCategories();backToDirectory();
+}
+function restaurantUrl(id){const url=new URL(location.href);url.hash="";url.searchParams.delete("restaurant");if(id)url.searchParams.set("restaurant",id);return url;}
+function updateRestaurantUrl(id,replace=false){const url=restaurantUrl(id);if(location.href!==url.href)history[replace?"replaceState":"pushState"](null,"",url);}
+function showShare(id){
+ const venue=restaurants.find(r=>r.id===id);
+ $("#share-title").textContent=venue?"Share "+venue.name:"Share Tadaa!";
+ $("#share-url").value=restaurantUrl(venue?.id).href;
+ $("#share-feedback").textContent="";$("#share-dialog").showModal();
 }
 function renderMenu(){
  if(!activeRestaurant)return;
  const r=restaurants.find(x=>x.id===activeRestaurant);if(!r)return;
  const items=menu.filter(m=>m.restaurantId===r.id),cats=["All",...new Set(items.map(x=>x.category))];
- $("#restaurant-header").innerHTML='<div class="restaurant-detail"><div class="venue-header-photo">'+restaurantPhoto(r)+'<span class="photo-indicator">Illustrative photo</span></div><p class="venue-type">'+esc(r.kind)+'</p><h2>'+esc(r.name)+'</h2><p>'+esc(r.area)+' · '+esc(r.cuisine)+'</p><p class="source-note">'+esc(r.menuNote)+' No live restaurant orders. Source reviewed '+esc(r.checked)+'.</p><a class="menu-source-link" href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(r.sourceType)+' ↗</a>'+(r.galleryUrl?'<a class="menu-source-link venue-gallery" href="'+esc(r.galleryUrl)+'" target="_blank" rel="noopener noreferrer">See venue photos ↗</a>':"")+'</div>';
+ $("#restaurant-header").innerHTML='<div class="restaurant-detail"><div class="venue-header-photo">'+restaurantPhoto(r)+'<span class="photo-indicator">Illustrative photo</span></div><p class="venue-type">'+esc(r.kind)+'</p><h2>'+esc(r.name)+'</h2><p>'+esc(r.area)+' · '+esc(r.cuisine)+'</p><p class="source-note">'+esc(r.menuNote)+' No live restaurant orders. Source reviewed '+esc(r.checked)+'.</p><a class="menu-source-link" href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(r.sourceType)+' ↗</a>'+(r.galleryUrl?'<a class="menu-source-link venue-gallery" href="'+esc(r.galleryUrl)+'" target="_blank" rel="noopener noreferrer">See venue photos ↗</a>':"")+'<div class="venue-actions">'+favouriteButton(r,"venue-favourite")+'<button class="menu-source-link share-venue" type="button" data-share="'+esc(r.id)+'">↗ Share menu</button></div></div>';
  $("#menu-controls").hidden=!items.length;
  $("#menu-categories").innerHTML=cats.map(x=>'<button class="filter-pill '+(x===menuCategory?"active":"")+'" data-menu-category="'+esc(x)+'" aria-pressed="'+String(x===menuCategory)+'">'+esc(x==="All"?"Full preview":x)+'</button>').join("");
  const q=$("#menu-search").value.trim().toLowerCase(),matched=items.filter(x=>(menuCategory==="All"||x.category===menuCategory)&&(!q||[x.name,x.category].join(" ").toLowerCase().includes(q)));
  if(!items.length){$("#dish-grid").innerHTML='<div class="no-results"><strong>See the restaurant’s menu</strong><p>The published source is linked above. We’re waiting for confirmed menu data before enabling demo basket items here.</p></div>';return}
  $("#dish-grid").innerHTML=matched.length?[...new Set(matched.map(x=>x.category))].map(c=>'<section class="menu-group"><h3>'+esc(c)+'</h3>'+matched.filter(x=>x.category===c).map(x=>'<div class="menu-row"><div class="menu-item-info">'+menuThumb(x)+'<div class="menu-item-copy"><h4>'+esc(x.name)+'</h4><span class="price">'+money(x.price)+'</span></div></div>'+(basket[x.id]>0?qty(x,basket[x.id]):'<button class="add" data-delta="1" data-id="'+esc(x.id)+'" aria-label="Add '+esc(x.name)+'">Add +</button>')+'</div>').join("")+'</section>').join(""):'<div class="no-results">No matching dishes. Try another search.</div>';
 }
-function selectRestaurant(id){
+function selectRestaurant(id,updateUrl=true){
  if(!restaurants.some(x=>x.id===id))return;
- activeRestaurant=id;menuCategory="All";$("#menu-search").value="";
+ activeRestaurant=id;menuCategory="All";$("#menu-search").value=craving&&menu.some(m=>m.restaurantId===id&&[m.name,m.category].join(" ").toLowerCase().includes(craving.toLowerCase()))?craving:"";if(updateUrl)updateRestaurantUrl(id);
  $("#restaurant-directory").hidden=true;$("#restaurant-menu").hidden=false;
- $(".hero").hidden=true;$(".earn-panel").hidden=true;renderMenu();
+ $(".hero").hidden=true;$(".earn-panel").hidden=true;$("#cravings").hidden=true;renderMenu();
  window.scrollTo({top:0,behavior:"instant"});
 }
-function backToDirectory(scroll=true){
- activeRestaurant=null;$("#restaurant-directory").hidden=false;$("#restaurant-menu").hidden=true;$(".hero").hidden=false;$(".earn-panel").hidden=false;renderDirectory();
+function backToDirectory(scroll=true,updateUrl=true){
+ if(updateUrl)updateRestaurantUrl(null);activeRestaurant=null;$("#restaurant-directory").hidden=false;$("#restaurant-menu").hidden=true;$(".hero").hidden=false;$(".earn-panel").hidden=false;$("#cravings").hidden=false;renderDirectory();
  if(scroll)$("#restaurant-content").scrollIntoView({behavior:"instant",block:"start"});
 }
 function renderBasket(){
@@ -83,7 +115,7 @@ function change(id,delta){
  if(old===0&&n>0)toast("Added to your basket");
 }
 function setView(v){
- if(v!=="orders")window.tadaaTracker?.stopLocation();view=v;if(v==="menu")backToDirectory(false);ordersLoad++;for(const k of ["menu","orders","kitchen"]){$("#"+k+"-view").hidden=k!==v;const btn=$('[data-view="'+k+'"]');btn.classList.toggle("active",k===v);btn.setAttribute("aria-current",k===v?"page":"false")}
+ if(v!=="orders")window.tadaaTracker?.stopLocation();if(v!=="menu")updateRestaurantUrl(null,true);view=v;if(v==="menu")backToDirectory(false);ordersLoad++;for(const k of ["menu","orders","kitchen"]){$("#"+k+"-view").hidden=k!==v;const btn=$('[data-view="'+k+'"]');btn.classList.toggle("active",k===v);btn.setAttribute("aria-current",k===v?"page":"false")}
  $("#basket").classList.remove("open");renderBasket();if(v!=="menu")loadOrders(v);window.scrollTo({top:0,behavior:"instant"});
 }
 function openBasket(){if(view!=="menu")setView("menu");$("#basket").classList.add("open");if(innerWidth>760)$("#basket").scrollIntoView({block:"nearest",behavior:"smooth"});}
@@ -127,6 +159,9 @@ async function loadOrders(v){
 document.addEventListener("click",async ev=>{
  const b=ev.target.closest("button");if(!b)return;
  if(b.classList.contains("location-opt")){window.tadaaTracker?.toggleLocation();return}
+ if(b.dataset.favourite){toggleFavourite(b.dataset.favourite);return}
+ if(b.dataset.share){showShare(b.dataset.share==="site"?null:b.dataset.share);return}
+ if(b.dataset.craving){chooseCraving(b.dataset.craving);return}
  if(b.dataset.delta){change(b.dataset.id,Number(b.dataset.delta));return}
  if(b.dataset.view){setView(b.dataset.view);return}
  if(b.dataset.category){category=b.dataset.category;renderCategories();renderDirectory();return}
@@ -134,6 +169,10 @@ document.addEventListener("click",async ev=>{
  if(b.dataset.menuCategory){menuCategory=b.dataset.menuCategory;renderMenu();return}
  if(b.dataset.order){b.disabled=true;try{await api("/orders/status",{method:"POST",body:JSON.stringify({id:b.dataset.order,status:b.dataset.status})});toast("Demo order updated");await loadOrders("kitchen")}catch(e){toast(e.message);b.disabled=false}}
 });
+$("#clear-craving").onclick=()=>{craving="";renderDirectory()};
+$("#close-share").onclick=()=>$("#share-dialog").close();
+$("#copy-share").onclick=async()=>{const el=$("#share-url");el.select();try{await navigator.clipboard.writeText(el.value);$("#share-feedback").textContent="Link copied."}catch{$("#share-feedback").textContent="Select and copy the link above."}};
+window.addEventListener("popstate",()=>{const id=new URL(location.href).searchParams.get("restaurant");if(view!=="menu"){view="menu";$("#menu-view").hidden=false;$("#orders-view").hidden=true;$("#kitchen-view").hidden=true;$$(".nav-btn").forEach(b=>{const active=b.dataset.view==="menu";b.classList.toggle("active",active);b.setAttribute("aria-current",active?"page":"false")});window.tadaaTracker?.stopLocation();ordersLoad++;renderBasket()}if(id&&restaurants.some(r=>r.id===id))selectRestaurant(id,false);else backToDirectory(false,false)});
 $("#search").addEventListener("input",renderDirectory);$("#menu-search").addEventListener("input",renderMenu);
 $("#clear-search").onclick=()=>{$("#search").value="";renderDirectory();$("#search").focus()};
 $("#city").onchange=()=>{try{localStorage.setItem("tadaa-city",$("#city").value)}catch{};requestKey=null;toast("Ahmedabad preview")};
@@ -150,4 +189,4 @@ $("#order-form").addEventListener("submit",async ev=>{
   basket={};requestKey=null;save();renderMenu();renderBasket();$("#checkout-dialog").close();setView("orders");toast("Tadaa! Your demo order is placed.");
  }catch(e){$("#checkout-error").textContent=e.message}finally{b.disabled=false;b.textContent="Place demo order"}
 });
-(async()=>{try{const d=await api("/menu");menu=d.menu;restaurants=d.restaurants;for(const k of Object.keys(basket))if(!menu.some(x=>x.id===k)||!Number.isInteger(basket[k])||basket[k]<1||basket[k]>10)delete basket[k];const first=rows()[0]?.restaurantId;for(const k of Object.keys(basket))if(menu.find(x=>x.id===k)?.restaurantId!==first)delete basket[k];save();renderCategories();renderDirectory();renderBasket()}catch(e){$("#restaurant-grid").innerHTML='<p class="error">'+esc(e.message)+'</p>';$("#result-count").textContent="Restaurant directory unavailable"}})();
+(async()=>{try{const d=await api("/menu");menu=d.menu;restaurants=d.restaurants;for(const k of Object.keys(basket))if(!menu.some(x=>x.id===k)||!Number.isInteger(basket[k])||basket[k]<1||basket[k]>10)delete basket[k];const first=rows()[0]?.restaurantId;for(const k of Object.keys(basket))if(menu.find(x=>x.id===k)?.restaurantId!==first)delete basket[k];save();renderCategories();renderDirectory();renderBasket();const direct=new URL(location.href).searchParams.get("restaurant");if(direct&&restaurants.some(r=>r.id===direct))selectRestaurant(direct,false)}catch(e){$("#restaurant-grid").innerHTML='<p class="error">'+esc(e.message)+'</p>';$("#result-count").textContent="Restaurant directory unavailable"}})();

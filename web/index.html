@@ -18,18 +18,27 @@
 <div id="demo-label" class="demo-banner"><span class="demo-dot"></span> Ahmedabad preview · Public menu references and simulated orders. No real deliveries or charges.</div>
 <section id="menu-view">
 <div class="hero">
-<div class="hero-copy"><p class="hero-tag">AHMEDABAD, AT YOUR TABLE.</p><h1>Good food.<br><span>Great places.</span></h1><p>Discover Ahmedabad’s destination restaurants, from elegant Italian tables to iconic Gujarati dining.</p><button class="hero-btn" id="browse">Explore restaurants</button></div>
+<div class="hero-copy"><p class="hero-tag">AHMEDABAD, AT YOUR TABLE.</p><h1>Good food.<br><span>Great places.</span></h1><p>Discover Ahmedabad’s destination restaurants, from elegant Italian tables to iconic Gujarati dining.</p><div class="hero-actions"><button class="hero-btn" id="browse">Explore restaurants</button><button class="share-site" type="button" data-share="site">↗ Share Tadaa!</button></div></div>
 <div class="food-slideshow" id="food-stage" role="region" aria-label="Four-dish food slideshow">
   <div class="food-slide active" data-slide="0" style="--photo-x:0%;--photo-y:0%" role="img" aria-label="Illustrative photograph of Margherita pizza" aria-hidden="false"><div class="slide-image"></div></div>
   <div class="food-slide" data-slide="1" style="--photo-x:100%;--photo-y:0%" role="img" aria-label="Illustrative photograph of Italian pasta" aria-hidden="true"><div class="slide-image"></div></div>
   <div class="food-slide" data-slide="2" style="--photo-x:0%;--photo-y:100%" role="img" aria-label="Illustrative photograph of an Indian thali" aria-hidden="true"><div class="slide-image"></div></div>
   <div class="food-slide" data-slide="3" style="--photo-x:100%;--photo-y:100%" role="img" aria-label="Illustrative photograph of South Indian dosa" aria-hidden="true"><div class="slide-image"></div></div>
-  <div class="slideshow-shade" aria-hidden="true"></div>
+  <div class="slideshow-shade" aria-hidden="true"></div><div class="slide-progress" aria-hidden="true"><span id="slide-progress-bar"></span></div>
   <button class="food-motion" id="food-motion" type="button" aria-label="Pause food slideshow" aria-pressed="false"><span aria-hidden="true" id="food-motion-icon">Ⅱ</span><span id="food-motion-label">Pause</span></button>
   <div class="slide-controls"><button id="slide-prev" type="button" aria-label="Previous dish">‹</button><button id="slide-next" type="button" aria-label="Next dish">›</button></div>
   <div class="slide-caption"><small>EXPLORE THE FLAVOURS · ILLUSTRATIVE PHOTO</small><strong id="slide-name">Margherita pizza</strong><span id="slide-description">Wood-fired Italian classics</span><div class="slide-dots" role="group" aria-label="Select dish"><button class="active" type="button" data-slide-go="0" aria-label="Show Margherita pizza" aria-pressed="true"></button><button type="button" data-slide-go="1" aria-label="Show Italian pasta" aria-pressed="false"></button><button type="button" data-slide-go="2" aria-label="Show Indian thali" aria-pressed="false"></button><button type="button" data-slide-go="3" aria-label="Show South Indian dosa" aria-pressed="false"></button></div></div>
 </div>
 </div>
+<section class="cravings" id="cravings" aria-labelledby="cravings-title">
+<div class="section-top"><div><h2 id="cravings-title">What are you craving?</h2><p>Discover restaurants by the food you love.</p></div></div>
+<div class="craving-grid">
+<button type="button" class="craving-card" data-craving="Pizza" style="--photo-x:0%;--photo-y:0%"><span class="craving-photo" aria-hidden="true"></span><span><strong>Pizza</strong><small>Italian classics</small></span><span class="craving-arrow" aria-hidden="true">→</span></button>
+<button type="button" class="craving-card" data-craving="Pasta" style="--photo-x:100%;--photo-y:0%"><span class="craving-photo" aria-hidden="true"></span><span><strong>Pasta</strong><small>Italian favourites</small></span><span class="craving-arrow" aria-hidden="true">→</span></button>
+<button type="button" class="craving-card" data-craving="Thali" style="--photo-x:0%;--photo-y:100%"><span class="craving-photo" aria-hidden="true"></span><span><strong>Thali</strong><small>Regional flavours</small></span><span class="craving-arrow" aria-hidden="true">→</span></button>
+<button type="button" class="craving-card" data-craving="Dosa" style="--photo-x:100%;--photo-y:100%"><span class="craving-photo" aria-hidden="true"></span><span><strong>Dosa</strong><small>South Indian</small></span><span class="craving-arrow" aria-hidden="true">→</span></button>
+</div>
+</section>
 <section class="earn-panel" aria-labelledby="earn-title">
 <div class="earn-copy"><span class="earn-kicker">YOUR NEXT CRAVING AWAITS</span><h2 id="earn-title">Join as a food lover.</h2><p>One free account. Order whenever you like, discover favourite dishes, and track every bite.</p><p class="earn-disclaimer">No membership-based order limit. Demo fair-use limits and service availability apply.</p></div>
 <div class="earn-action"><button class="earn-cta" id="earn-signup" type="button">Sign up with email</button></div>
@@ -38,8 +47,8 @@
 <div class="menu-column">
 <section id="restaurant-directory">
 <div class="section-top menu-header"><div><h2>Ahmedabad’s finest tables</h2><p id="result-count">Discovering restaurants…</p></div></div>
-<div class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search restaurants, cuisines or neighbourhoods" aria-label="Search restaurants"><button id="clear-search" aria-label="Clear search" hidden>×</button></div>
-<div class="restaurant-filters" id="category-strip" aria-label="Restaurant filters"></div>
+<div class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search restaurants, dishes, cuisines or neighbourhoods" aria-label="Search restaurants"><button id="clear-search" aria-label="Clear search" hidden>×</button></div>
+<div class="restaurant-filters" id="category-strip" aria-label="Restaurant filters"></div><div class="active-craving" id="active-craving" hidden><span id="active-craving-label"></span><button type="button" id="clear-craving" aria-label="Clear food filter">×</button></div>
 <div id="restaurant-grid" class="restaurant-grid" aria-live="polite"></div>
 <p class="directory-note">Independent directory. Restaurant and menu images are illustrative stock photography, not verified images of the listed venue or dish. Tadaa! does not have confirmed partnerships. No live delivery or availability claims.</p>
 </section>
@@ -63,7 +72,7 @@
 <footer><span class="brand foot-brand">tadaa<span>!</span></span><p>Good food, good mood. <span class="footer-note">Independent demo · No live restaurant affiliations.</span> <a href="photo-credits.html" class="photo-credit-link">Photo credits</a></p><span>© Tadaa!</span></footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <button id="mobile-cart" class="mobile-cart" hidden><span id="mobile-cart-count"></span><span id="mobile-cart-total"></span></button>
-<dialog id="switch-dialog"><div class="dialog-top"><h2>Start a new basket?</h2></div><p class="dialog-info">Your basket contains items from another restaurant. Clear it to add from this restaurant.</p><div class="switch-actions"><button class="secondary" id="cancel-switch">Keep basket</button><button class="primary" id="confirm-switch">Start new basket</button></div></dialog><dialog id="checkout-dialog"><div class="dialog-top"><h2>Almost time to eat!</h2><button type="button" class="icon-btn" id="close-checkout" aria-label="Close checkout">×</button></div>
+<dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-top"><h2 id="share-title">Share Tadaa!</h2><button type="button" class="icon-btn" id="close-share" aria-label="Close share">×</button></div><p class="dialog-info">Send this link to friends.</p><label for="share-url" class="sr-only">Shareable link</label><input id="share-url" class="share-url" readonly type="url"><button type="button" class="primary" id="copy-share">Copy link</button><p id="share-feedback" class="auth-feedback" role="status"></p></dialog><dialog id="switch-dialog"><div class="dialog-top"><h2>Start a new basket?</h2></div><p class="dialog-info">Your basket contains items from another restaurant. Clear it to add from this restaurant.</p><div class="switch-actions"><button class="secondary" id="cancel-switch">Keep basket</button><button class="primary" id="confirm-switch">Start new basket</button></div></dialog><dialog id="checkout-dialog"><div class="dialog-top"><h2>Almost time to eat!</h2><button type="button" class="icon-btn" id="close-checkout" aria-label="Close checkout">×</button></div>
 <p class="dialog-info" id="checkout-info">This places a test order only. No payment, personal address, or actual delivery required.</p>
 <form id="order-form"><fieldset><legend>How would you like your meal?</legend><label class="fulfill"><input type="radio" name="fulfillment" value="delivery" checked><span><strong>Delivery</strong><small>Simulated doorstep delivery · ₹35</small></span></label><label class="fulfill"><input type="radio" name="fulfillment" value="pickup"><span><strong>Pickup</strong><small>Simulated restaurant pickup · Free</small></span></label></fieldset><div id="checkout-summary" class="summary"></div><p id="checkout-error" class="error" role="alert"></p><button class="primary" id="place-order" type="submit">Place demo order</button></form></dialog>
 <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">

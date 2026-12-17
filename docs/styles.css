@@ -136,3 +136,43 @@ dialog{border:0;border-radius:25px;background:#fff;color:var(--ink);padding:25px
 #restaurant-content{scroll-margin-top:88px}
 @media(prefers-reduced-motion:reduce){.food-slide,.slide-dots button{transition:none}.food-slide.active .slide-image{animation:none}}
 @media(max-width:760px){.food-slideshow{min-height:0;aspect-ratio:10/7}.food-slideshow .food-motion{top:10px;right:10px}.slide-caption{left:16px;bottom:17px;right:105px}.slide-caption small{font-size:9px}.slide-caption>span{font-size:12px}.slide-controls{right:12px;bottom:18px}.slide-controls button{width:37px;height:37px}.restaurant-art{min-height:0;padding:0}.restaurant-art .art-type{top:8px;left:8px;font-size:10px}.photo-indicator{bottom:7px;right:7px;font-size:9px}.menu-thumb{flex-basis:62px;width:62px;height:62px;border-radius:10px}.menu-item-info{gap:9px}.menu-row{gap:7px;padding:13px 11px}.menu-row .add{min-width:63px}.venue-header-photo{width:100%;float:none;margin:0 0 13px}.venue-gallery{margin-left:0}.cart-item .menu-thumb{width:40px;height:40px;flex-basis:40px}}
+
+/* Interactive discovery, favourites, and sharing. */
+.hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.share-site{background:transparent;color:#432f21;border:1px solid #33231f55;border-radius:999px;padding:12px 16px;font-weight:800;font-size:14px;white-space:nowrap}
+.share-site:hover{background:#fff8d4;border-color:#7e5d17}
+.food-slideshow{touch-action:pan-y}
+.slide-progress{position:absolute;top:0;left:0;right:0;height:3px;z-index:5;background:#fff4;pointer-events:none}
+.slide-progress span{display:block;background:#ffd34e;height:3px;width:100%;transform:scaleX(0);transform-origin:left}
+@keyframes food-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.food-slideshow .slide-dots button{width:17px;height:9px}
+.food-slideshow .slide-dots button.active{width:28px}
+@media(prefers-reduced-motion:reduce){.slide-progress span{animation:none!important}}
+.cravings{margin-top:30px;margin-bottom:24px}
+.cravings .section-top{margin-bottom:13px}
+.craving-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.craving-card{min-width:0;display:flex;align-items:center;text-align:left;gap:13px;padding:12px;border:1px solid var(--border);border-radius:18px;background:#fff;color:var(--ink);transition:transform .2s,box-shadow .2s,border-color .2s}
+.craving-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px #30211612;border-color:#dda858}
+.craving-photo{height:65px;width:65px;flex:0 0 65px;display:block;border-radius:50%;background:url(assets/home-food-slides.webp) var(--photo-x) var(--photo-y)/200% 200% no-repeat;border:2px solid #fff;outline:1px solid #eee4d6}
+.craving-card strong,.craving-card small{display:block}
+.craving-card strong{font-size:16px;letter-spacing:-.03em}
+.craving-card small{font-size:11px;color:#756e66;line-height:1.35;margin-top:3px}
+.craving-arrow{margin-left:auto;background:#fff2d7;color:#935021;display:grid;width:26px;height:26px;flex:0 0 26px;place-items:center;border-radius:50%;font-weight:800;font-size:16px}
+.active-craving{display:inline-flex;align-items:center;gap:12px;border:1px solid #f6dda9;border-radius:999px;background:#fff4d8;color:#885117;padding:5px 7px 5px 13px;font-size:13px;font-weight:750;margin:0 0 13px}
+.active-craving button{border:0;background:#fff;color:#885117;border-radius:50%;width:23px;height:23px;font-size:18px;line-height:1}
+.restaurant-tile{position:relative;min-width:0;display:flex}
+.restaurant-tile .restaurant-card{width:100%}
+.favourite-btn{display:grid;place-items:center;position:absolute;top:12px;right:12px;width:36px;height:36px;color:#322322;background:#fffef5f2;border:1px solid #fff9;border-radius:50%;box-shadow:0 3px 10px #1008002b;font-size:25px;font-weight:700;line-height:1;padding:0;z-index:2;transition:color .15s,transform .15s}
+.favourite-btn:hover{transform:scale(1.07);color:#d93620}
+.favourite-btn.is-saved{color:#d93620;background:#fff3eb}
+.venue-actions{display:flex;align-items:center;gap:10px;margin-top:12px}
+.venue-actions .venue-favourite{position:static;box-shadow:none;border:1px solid #decfc1;background:#fff}
+.venue-actions .venue-favourite.is-saved{background:#fff3eb}
+.venue-actions .share-venue{margin:0;background:#fff}
+.share-url{display:block;width:100%;border:1px solid var(--border);border-radius:10px;padding:12px;color:var(--ink);font-size:14px;background:#faf8f3;margin:12px 0}
+#share-dialog .primary{width:100%}
+#share-dialog .auth-feedback{min-height:1.4em}
+@media(max-width:1050px){.craving-card{gap:9px;padding:10px}.craving-photo{width:53px;height:53px;flex-basis:53px}.craving-arrow{display:none}}
+@media(max-width:760px){.hero-actions{gap:10px}.share-site{padding:11px 13px;font-size:13px}.cravings{margin-top:25px;margin-bottom:18px}.craving-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.craving-card{padding:9px;gap:9px;border-radius:14px}.craving-photo{width:48px;height:48px;flex-basis:48px}.craving-card strong{font-size:15px}.craving-card small{font-size:10px}.craving-arrow{display:grid;width:21px;height:21px;flex-basis:21px;font-size:13px}.favourite-btn{width:31px;height:31px;font-size:22px;top:8px;right:8px}.restaurant-art .art-type{max-width:calc(100% - 52px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:365px){.craving-arrow{display:none}.craving-photo{width:42px;height:42px;flex-basis:42px}}
+@media(prefers-reduced-motion:reduce){.craving-card,.favourite-btn{transition:none}}
