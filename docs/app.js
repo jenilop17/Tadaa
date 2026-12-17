@@ -3,14 +3,14 @@ const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const money=n=>"₹"+Number(n).toLocaleString("en-IN");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const states=["placed","accepted","preparing","ready","completed"];
+const states=["placed","accepted","preparing","ready","picked_up","delivering","completed"];
 const labels={placed:"Order placed",accepted:"Accepted",preparing:"Preparing",ready:"Ready",completed:"Completed",cancelled:"Cancelled"};
 let menu=[],category="All",basket={},view="menu",toastTimer,requestKey=null,ordersLoad=0;
 try{const b=JSON.parse(localStorage.getItem("tadaa-basket-v1")||"{}");if(b&&typeof b==="object"&&!Array.isArray(b))basket=b;const city=localStorage.getItem("tadaa-city");if([...$("#city").options].some(o=>o.value===city))$("#city").value=city}catch{}
 function save(){try{localStorage.setItem("tadaa-basket-v1",JSON.stringify(basket))}catch{}}
 function toast(s){$("#toast").textContent=s;$("#toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#toast").classList.remove("show"),2500)}
 async function api(path,options={}){
-  if(window.tadaaCloudOrders?.available() && view!=="kitchen" && path==="/orders"){return options.method==="POST"?window.tadaaCloudOrders.place(options.body):window.tadaaCloudOrders.list();}
+  if(window.tadaaCloudOrders?.available() && path==="/orders"){return options.method==="POST"?window.tadaaCloudOrders.place(options.body):window.tadaaCloudOrders.list();}
   if(window.tadaaDemoApi)return window.tadaaDemoApi(path,options);
   const response=await fetch("/api"+path,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
   let data;try{data=await response.json()}catch{throw new Error("Unable to reach the demo ordering service. Please refresh.")}
@@ -51,28 +51,50 @@ function change(id,delta){
  if(old===0&&n>0)toast("Added to your basket");
 }
 function setView(v){
- view=v;ordersLoad++;for(const k of ["menu","orders","kitchen"]){$("#"+k+"-view").hidden=k!==v;const btn=$('[data-view="'+k+'"]');btn.classList.toggle("active",k===v);btn.setAttribute("aria-current",k===v?"page":"false")}
+ if(v!=="orders")window.tadaaTracker?.stopLocation();view=v;ordersLoad++;for(const k of ["menu","orders","kitchen"]){$("#"+k+"-view").hidden=k!==v;const btn=$('[data-view="'+k+'"]');btn.classList.toggle("active",k===v);btn.setAttribute("aria-current",k===v?"page":"false")}
  $("#basket").classList.remove("open");renderBasket();if(v!=="menu")loadOrders(v);window.scrollTo({top:0,behavior:"instant"});
 }
 function openBasket(){if(view!=="menu")setView("menu");$("#basket").classList.add("open");if(innerWidth>760)$("#basket").scrollIntoView({block:"nearest",behavior:"smooth"});}
 function currentMethod(){return $("#order-form").elements.fulfillment.value}
 function refreshSummary(){$("#checkout-summary").innerHTML=summary(totals(currentMethod()))}
 function openCheckout(){if(!rows().length)return;$("#checkout-info").textContent=window.tadaaCloudOrders?.available()?"This saves a test order to your account. No payment, personal address, or actual delivery required.":"This places a test order only. No payment, personal address, or actual delivery required.";$("#checkout-error").textContent="";refreshSummary();$("#checkout-dialog").showModal();}
-function orderCard(o,kitchen){
- const active=states.indexOf(o.status);
- const next=active>=0&&active<states.length-1?states[active+1]:null;
- const date=new Date(o.created_at);const when=Number.isNaN(date.getTime())?"":date.toLocaleString();
- return '<article class="order-card"><div class="order-head"><h3>Order #'+esc(o.id.slice(0,8).toUpperCase())+'</h3><span class="order-status '+esc(o.status)+'">'+esc(labels[o.status]||o.status)+'</span></div><p class="order-meta">'+esc(o.city)+' · '+esc(o.fulfillment==="delivery"?"Demo delivery":"Demo pickup")+' · '+esc(when)+'</p>'+o.lines.map(x=>'<div class="order-line"><span>'+esc(x.qty)+' × '+esc(x.name)+' <small>('+esc(x.restaurant)+')</small></span><strong>'+money(x.price*x.qty)+'</strong></div>').join("")+'<div class="order-line"><span>Demo delivery fee</span><span>'+money(o.delivery_fee)+'</span></div><div class="order-total"><span>Total</span><span>'+money(o.total)+'</span></div>'+(o.status==="cancelled"?'':'<div class="timeline" aria-label="Order progress: '+esc(labels[o.status])+'">'+states.map((_,i)=>'<span class="'+(i<=active?"done":"")+'"></span>').join("")+'</div>')+(kitchen&&next?'<div class="order-actions"><button class="primary" data-order="'+esc(o.id)+'" data-status="'+esc(next)+'">'+esc({accepted:"Accept order",preparing:"Start preparing",ready:"Mark ready",completed:"Complete order"}[next])+'</button>'+(['placed','accepted'].includes(o.status)?'<button class="secondary" data-order="'+esc(o.id)+'" data-status="cancelled">Cancel demo order</button>':'')+'</div>':'')+'</article>';
+let displayedOrders=[];
+function riderMap(){
+ return '<div class="track-map" aria-label="Illustrated delivery route, not live GPS"><div class="map-block block-a"></div><div class="map-block block-b"></div><div class="map-block block-c"></div><div class="map-block block-d"></div><div class="road road-a"></div><div class="road road-b"></div><div class="road road-c"></div><div class="road road-d"></div><div class="road road-e"></div><div class="road road-f"></div><div class="route-pin rider-origin"><span>↗</span><small>Start</small></div><div class="route-pin kitchen-pin"><span>🍽</span><small>Kitchen</small></div><div class="route-pin customer-pin"><span>⌂</span><small>You</small></div><div class="scooter" aria-hidden="true"><div class="rider-helmet"></div><div class="rider-body"></div><span>🛵</span></div><div class="map-legend">Illustrated route · Not live GPS</div></div>';
 }
+function orderCard(o,kitchen){
+ const tracking=window.tadaaProgress.progress(o);
+ const date=new Date(o.created_at);const when=Number.isNaN(date.getTime())?"":date.toLocaleString();
+ const map=!kitchen&&!tracking.pickup&&!tracking.cancelled?riderMap():"";
+ return '<article class="order-card tracked-order" data-track-id="'+esc(o.id)+'"><div class="order-head"><h3>Order #'+esc(o.id.slice(0,8).toUpperCase())+'</h3><span class="order-status '+esc(tracking.status)+'" data-track-status>'+esc(tracking.label)+'</span></div><p class="order-meta">'+esc(o.city)+' · '+esc(o.fulfillment==="delivery"?"Demo delivery":"Demo pickup")+' · '+esc(when)+'</p><div class="track-status"><div><strong data-track-label>'+esc(tracking.label)+'</strong><p data-track-detail>'+esc(tracking.detail)+'</p></div><div class="track-countdown" data-track-countdown>'+esc(tracking.seconds)+"s"+'</div></div>'+map+'<div class="track-bar" aria-hidden="true"><div data-track-bar style="width:'+tracking.percent+'%"></div></div><div class="track-steps">'+tracking.phases.map((p,i)=>'<span class="'+(i<=tracking.index?'done':'')+'" data-track-step="'+i+'">'+esc(p.label)+'</span>').join("")+'</div>'+(!kitchen&&map?'<div class="track-location"><button class="secondary location-opt" type="button">Use my current location</button><p class="location-feedback">Location is optional and is not shared with a courier.</p></div>':'')+'<details class="order-details"><summary>Order details · '+money(o.total)+'</summary>'+o.lines.map(x=>'<div class="order-line"><span>'+esc(x.qty)+' × '+esc(x.name)+' <small>('+esc(x.restaurant)+')</small></span><strong>'+money(x.price*x.qty)+'</strong></div>').join("")+'<div class="order-line"><span>Demo delivery fee</span><span>'+money(o.delivery_fee)+'</span></div><div class="order-total"><span>Total</span><span>'+money(o.total)+'</span></div></details></article>';
+}
+function updateTracking(){
+ if(view==="menu")return;
+ const byId=new Map(displayedOrders.map(o=>[o.id,o]));
+ document.querySelectorAll(".tracked-order").forEach(el=>{
+  const o=byId.get(el.dataset.trackId);if(!o)return;
+  const p=window.tadaaProgress.progress(o);
+  const status=el.querySelector("[data-track-status]");status.textContent=p.label;status.className="order-status "+p.status;
+  el.querySelector("[data-track-label]").textContent=p.label;
+  el.querySelector("[data-track-detail]").textContent=p.detail;
+  el.querySelector("[data-track-countdown]").textContent=p.cancelled?"Cancelled":p.seconds?p.seconds+"s":"Done";
+  el.querySelector("[data-track-bar]").style.width=p.percent+"%";
+  el.querySelectorAll("[data-track-step]").forEach((step,i)=>step.classList.toggle("done",i<=p.index));
+  const rider=el.querySelector(".scooter");
+  if(rider){rider.style.left=p.point.x+"%";rider.style.top=p.point.y+"%";}
+ });
+}
+setInterval(updateTracking,350);
 async function loadOrders(v){
  const loadId=++ordersLoad;
- if(v==="orders")$("#orders-description").textContent=window.tadaaCloudOrders?.available()?"Your account’s saved test orders. No live deliveries or charges.":"Your sample orders saved on this device.";
+ if(v==="orders")$("#orders-description").textContent=window.tadaaCloudOrders?.available()?"Your account’s test orders. Status and scooter movement are simulated.":"Your device’s sample orders. Status and scooter movement are simulated.";
  const el=$("#"+v+"-list");el.innerHTML='<div class="no-results">Loading saved orders…</div>';
- try{const d=await api("/orders");if(view!==v||loadId!==ordersLoad)return;const items=d.orders||[];el.innerHTML=items.length?items.map(o=>orderCard(o,v==="kitchen")).join(""):'<div class="no-results"><strong>No demo orders yet.</strong><p>Choose something delicious, then place your first test order.</p><button class="secondary" data-view="menu" style="margin-top:12px">Explore the menu</button></div>'}
+ try{const d=await api("/orders");if(view!==v||loadId!==ordersLoad)return;const items=d.orders||[];displayedOrders=items;el.innerHTML=items.length?items.map(o=>orderCard(o,v==="kitchen")).join(""):'<div class="no-results"><strong>No demo orders yet.</strong><p>Choose something delicious, then place your first test order.</p><button class="secondary" data-view="menu" style="margin-top:12px">Explore the menu</button></div>';updateTracking();window.tadaaTracker?.refreshLocationDisplay()}
  catch(e){if(view!==v||loadId!==ordersLoad)return;el.innerHTML='<p class="error">'+esc(e.message)+'</p>'}
 }
 document.addEventListener("click",async ev=>{
  const b=ev.target.closest("button");if(!b)return;
+ if(b.classList.contains("location-opt")){window.tadaaTracker?.toggleLocation();return}
  if(b.dataset.delta){change(b.dataset.id,Number(b.dataset.delta));return}
  if(b.dataset.view){setView(b.dataset.view);return}
  if(b.dataset.category){category=b.dataset.category;renderCategories();renderMenu();return}
@@ -84,7 +106,7 @@ $("#city").onchange=()=>{try{localStorage.setItem("tadaa-city",$("#city").value)
 $("#cart-top").onclick=openBasket;$("#mobile-cart").onclick=openBasket;$("#close-basket").onclick=()=>$("#basket").classList.remove("open");
 $("#browse").onclick=()=>$(".categories").scrollIntoView({behavior:"smooth"});$("#checkout").onclick=openCheckout;$("#close-checkout").onclick=()=>$("#checkout-dialog").close();
 $("#order-form").addEventListener("change",()=>{requestKey=null;refreshSummary()});
-window.addEventListener("tadaa:authchange",()=>{requestKey=null;if(view==="orders")loadOrders("orders");});
+window.addEventListener("tadaa:authchange",()=>{requestKey=null;window.tadaaTracker?.stopLocation();if(view!=="menu")loadOrders(view);});
 $("#refresh-orders").onclick=()=>loadOrders("orders");$("#refresh-kitchen").onclick=()=>loadOrders("kitchen");
 $("#order-form").addEventListener("submit",async ev=>{
  ev.preventDefault();if(!rows().length)return;const b=$("#place-order");b.disabled=true;b.textContent="Placing demo order…";$("#checkout-error").textContent="";

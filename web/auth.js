@@ -23,7 +23,6 @@
     byId("signin-tab").classList.toggle("active", mode === "signin");
     byId("signup-tab").setAttribute("aria-pressed", String(mode === "signup"));
     byId("signin-tab").setAttribute("aria-pressed", String(mode === "signin"));
-    byId("account-role-group").hidden = mode === "signin";
     byId("account-title").textContent = mode === "signup" ? "Join Tadaa!" : "Welcome back";
     byId("account-intro").textContent = mode === "signup" ? "Create a free account using your email address." : "Sign in to your Tadaa! account using your email address.";
     submit.textContent = mode === "signup" ? "Send sign-up link" : "Send sign-in link";
@@ -39,10 +38,9 @@
     if (user) byId("account-title").textContent = "Your account";
     else setMode(mode);
   }
-  function openAccount(role) {
+  function openAccount() {
     if (!user) {
       setMode("signup");
-      if (role) form.querySelector('input[name="account-role"][value="' + role + '"]').checked = true;
     }
     if (!dialog.open) dialog.showModal();
   }
@@ -87,8 +85,7 @@
     clearSession
   });
   byId("account-button").onclick = () => openAccount();
-  byId("earn-signup").onclick = () => openAccount("restaurant");
-  byId("diner-signup").onclick = () => openAccount("diner");
+  byId("earn-signup").onclick = () => openAccount();
   byId("close-account").onclick = () => dialog.close();
   byId("signup-tab").onclick = () => { if (!busy) setMode("signup"); };
   byId("signin-tab").onclick = () => { if (!busy) setMode("signin"); };
@@ -97,7 +94,7 @@
     if (!available || busy || !form.reportValidity()) return;
     const email = emailInput.value.trim();
     const signup = mode === "signup";
-    const data = signup ? { account_intent: form.elements["account-role"].value } : undefined;
+    const data = signup ? { account_intent: "diner" } : undefined;
     busy = true; submit.disabled = true; emailInput.disabled = true;
     feedback("Requesting your link…");
     try {

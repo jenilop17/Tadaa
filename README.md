@@ -16,11 +16,11 @@ The demo uses Indian rupee amounts and sample Gujarat cities. Production require
 
 ## Public browser-only demo
 
-GitHub Pages can host the static evaluation build from `main` → `/docs`. Run `node scripts/build-static.mjs` to rebuild it. Guest orders remain on the viewer's device. After email sign-in is configured, signed-in customers can save demo orders in the separate Supabase database. It is for testing the workflow, not receiving real customer orders. The separate Worker backend is the server-backed version.
+GitHub Pages can host the static evaluation build from `main` → `/docs`. Run `node scripts/build-static.mjs` to rebuild it. Guest orders remain on the viewer's device. Eligible signed-in project-team test accounts can save demo orders in the separate Supabase database. It is for testing the workflow, not receiving real customer orders. The separate Worker backend is the server-backed version.
 
 ## Email accounts (free Supabase project)
 
-The homepage has a restaurant-partner early access CTA and an account dialog for food lovers or prospective partners. No password, payment information or delivery address is collected. Account intent is metadata only, **never merchant authorization**.
+The homepage has one food-lover sign-up option. No password, payment information or delivery address is collected. Account intent is diner metadata only, **never merchant authorization**.
 
 Project: https://supabase.com/dashboard/project/egikayuzvzsunzxccqgw
 
@@ -35,6 +35,10 @@ Before enabling public registration:
 
 ## Account-linked demo orders
 
-`supabase/migrations/20261217_demo_orders.sql` creates an owner-scoped RLS order table, a private sample catalog, and an authenticated-only order-placement RPC using server prices, bounded quantities, request idempotency, and a 100-order per-account test cap. Customers cannot directly insert or edit order rows. Account orders remain simulated (status placed), separate from the guest kitchen sandbox. No real delivery or payment is triggered. The public frontend falls back to the guest-local demo only when signed out; a failed account-order request is reported, not silently placed locally.
+`supabase/migrations/20261217_demo_orders.sql` creates an owner-scoped RLS order table, a private sample catalog, and an authenticated-only order-placement RPC using server prices, bounded quantities, request idempotency, and a rolling limit of 30 test orders per account per hour (no lifetime membership order cap). The fair-use migration must be applied after the base schema. Customers cannot directly insert or edit order rows. Account and guest orders remain simulated. Kitchen and customer displays derive the same accelerated timeline from the order creation timestamp; no real restaurant status is changed. No real delivery or payment is triggered. The public frontend falls back to the guest-local demo only when signed out; a failed account-order request is reported, not silently placed locally.
 
 Security advisor note: the order-placement RPC intentionally uses SECURITY DEFINER to permit authenticated customers to create an order without direct table INSERT privileges. Execution is revoked for anonymous users and explicitly granted only to authenticated users; the function enforces auth.uid(), server-controlled pricing, request ownership and a fixed search_path.
+
+## Automatic kitchen and scooter demo
+
+The customer and kitchen views derive the same accelerated demonstration progress from each order's creation time. Delivery moves through received → accepted → preparing → ready → pickup → delivering → completed in about 80 seconds; pickup completes in 55 seconds. No merchant or courier is involved. The scooter map is an illustrated route, not real GPS and not to scale. The optional browser location control requests device permission, continuously reports whether an accurate position is available, and never sends coordinates to the server or a third party. It stops watching when leaving the order view or signing out. Production needs real merchant confirmation, assigned courier accounts, route mapping and explicit consent-based customer/courier location sharing before any real tracking is displayed.
