@@ -72,3 +72,10 @@ Tadaa's original marketplace layout includes a global restaurant/dish search, ei
 ### Menu expansion
 
 The data-only upsert in `supabase/catalog-expansion.sql` mirrors the 1,481 newly added dishes into the private server-side demo price catalogue. It does not change order authorization, customer data, or production payment/delivery capabilities. Published menu prices are historical references, not confirmed ordering prices; items have representative licensed photos.
+
+
+## Restaurant partner applications
+
+The partner studio links to `/partner-apply.html`. The page checks the Supabase Edge Function and stays closed until the required Cloudflare Turnstile keys are configured. The public endpoint validates the Turnstile token server-side, applies a per-IP daily submission limit, and stores enquiries in the private `tadaa_private.partner_applications` table. The table and submission RPC are not accessible to anonymous or signed-in browser users; only the server-side service role can submit. The service-role key is never included in frontend code.
+
+To open the Ahmedabad pilot form, configure Supabase Edge Function secrets `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` for the `tadaa-partner-apply` function, and register the exact hostname `jenilop17.github.io` in the Turnstile widget. Do not put the secret key in GitHub or browser code. Until both keys are configured, the application page remains closed and no data is collected. Enquiries are stored as pending and must be reviewed by the project owner in the Supabase dashboard before any restaurant is verified. There is no merchant login, public application feed, live menu sync, or order routing yet.
