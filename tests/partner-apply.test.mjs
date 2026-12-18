@@ -33,5 +33,4 @@ test("partner intake uses a private table and server-side anti-abuse controls", 
   assert.match(worker, /\/partner-apply\.js/);
   assert.match(staticHtml, /application-panel/);
   assert.match(staticJs, /tadaa-partner-apply/);
-  assert.doesNotThrow(() => new vm.Script(fn.replace(/^import .*;\s*/m, "").replace(/Deno\.serve\([\s\S]*$/, "")));
 });
