@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#294b34">
+<meta name="description" content="Preview the Tadaa restaurant partner studio.">
+<title>Restaurant Partner Studio · Tadaa!</title>
+<link rel="stylesheet" href="partner-demo.css">
+<script src="partner-demo.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./" aria-label="Tadaa home">tadaa<span>!</span></a><a class="back" href="./">← Back to food discovery</a></header>
+<main>
+<section class="welcome">
+<div><p class="eyebrow">TADAA! FOR RESTAURANTS</p><h1>Your restaurant.<br><span>Your next regulars.</span></h1><p class="intro">A preview of the tools restaurants could use to manage their Tadaa presence, menu and incoming orders.</p></div>
+<div class="welcome-mark" aria-hidden="true">t!</div>
+</section>
+<div class="demo-note"><span class="dot"></span><div><strong>Interactive preview only</strong><p>All numbers, orders and menu items below are sample data. This is not connected to a restaurant or accepting real orders.</p></div></div>
+<div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h2>Good evening, restaurant team</h2><p>Here’s a sample snapshot of your restaurant workspace.</p></div><span class="date-chip">Sample workspace · Ahmedabad</span></div>
+<section class="metrics" aria-label="Sample dashboard metrics">
+<article class="metric"><span>Sample orders today</span><strong>24</strong><small>Illustrative activity</small></article>
+<article class="metric"><span>Sample gross sales</span><strong>₹18,460</strong><small>Not actual revenue</small></article>
+<article class="metric"><span>Menu items live</span><strong id="live-count">8 / 8</strong><small>Toggle availability below</small></article>
+<article class="metric"><span>Average prep time</span><strong>22 min</strong><small>Illustrative estimate</small></article>
+</section>
+<section class="workspace">
+<div class="panel orders-panel">
+<div class="panel-head"><div><p class="eyebrow">ORDER WORKFLOW</p><h2>Incoming orders</h2><p>Try moving a sample order through its stages.</p></div><span class="sample-tag">SAMPLE</span></div>
+<div id="orders" class="orders" aria-live="polite"></div>
+</div>
+<div class="panel menu-panel">
+<div class="panel-head"><div><p class="eyebrow">MENU MANAGEMENT</p><h2>Your menu</h2><p>Switch sample dishes on or off.</p></div><span class="sample-tag">SAMPLE</span></div>
+<div id="menu" class="menu-list"></div>
+</div>
+</section>
+<section class="partner-cta">
+<div><p class="eyebrow">READY WHEN YOU ARE</p><h2>Want to bring your restaurant to Tadaa?</h2><p>We're preparing a small Ahmedabad pilot. Partner onboarding, menu verification and commercial terms will be agreed directly with each restaurant before anything goes live.</p></div>
+<a href="mailto:" id="contact-placeholder" aria-disabled="true" class="contact-disabled">Partner applications opening soon</a>
+</section>
+</main>
+<footer><span class="brand foot-brand">tadaa<span>!</span></span><span>Independent product preview · No live restaurant integrations.</span><a href="./">Explore Tadaa!</a></footer>
+</body>
+</html>
