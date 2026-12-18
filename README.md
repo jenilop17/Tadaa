@@ -79,3 +79,14 @@ The data-only upsert in `supabase/catalog-expansion.sql` mirrors the 1,481 newly
 The partner studio links to `/partner-apply.html`. The page checks the Supabase Edge Function and stays closed until the required Cloudflare Turnstile keys are configured. The public endpoint validates the Turnstile token server-side, applies a per-IP daily submission limit, and stores enquiries in the private `tadaa_private.partner_applications` table. The table and submission RPC are not accessible to anonymous or signed-in browser users; only the server-side service role can submit. The service-role key is never included in frontend code.
 
 To open the Ahmedabad pilot form, configure Supabase Edge Function secrets `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` for the `tadaa-partner-apply` function, and register the exact hostname `jenilop17.github.io` in the Turnstile widget. Do not put the secret key in GitHub or browser code. Until both keys are configured, the application page remains closed and no data is collected. Enquiries are stored as pending and must be reviewed by the project owner in the Supabase dashboard before any restaurant is verified. There is no merchant login, public application feed, live menu sync, or order routing yet.
+
+
+## Private partner review
+
+A private review page is available at `/admin-partners.html` (not linked from the public site). It requests a Supabase email sign-in link, then calls the `tadaa-admin-partners` Edge Function. The function verifies the access token with Supabase Auth and checks the exact user ID against the server-side `TADAA_ADMIN_USER_ID` secret before reading or changing applications. The service-role key is used only inside the Edge Function. The database review RPCs are executable only by `service_role`; the browser cannot read the private applications table or invoke the review RPCs.
+
+Before using the admin page, set the Supabase Edge Function secret `TADAA_ADMIN_USER_ID` to the UUID of the intended administrator's existing, confirmed Auth user. The `tadaa-admin-partners` function also requires the standard Supabase URL, publishable/anon key and service-role key environment values. Do not create a public admin signup flow or share this URL as a security boundary; authorization is enforced server-side.
+
+### Auth security hardening
+
+In Supabase Dashboard, open **Authentication → Settings → Password Security** and enable **Leaked password protection**. This is a project-level Auth setting and is not exposed through the database migration interface. Confirm the Auth security advisor no longer reports `auth_leaked_password_protection` after enabling it.
