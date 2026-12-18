@@ -8,9 +8,15 @@ Mobile-first, fictional food-ordering marketplace MVP. No real restaurants, no r
 - Order history and kitchen simulation are scoped to the signed-in visitor.
 - No sensitive customer information is collected.
 
+## Restaurant partner studio preview
+
+The homepage links to a separate, interactive merchant-studio preview at `/partner-demo.html`. Restaurant teams can try the sample order workflow and menu availability controls. All metrics, dishes and orders on this page are illustrative, remain in browser memory, and are not connected to a merchant account or real order system. Partner applications are not open yet.
+
 ## Development
 
-Node 22+ and Bash. Build with `bash scripts/build.sh`; validate with `node scripts/validate-artifact.mjs`; run backend tests with `node --test tests/api.test.mjs`. Source files are under web/, assets/, worker/api.js, and drizzle/. The combined Worker file is generated. The OpenAI Sites hosting manifest is environment-specific; for an independent Cloudflare deployment, configure D1 binding DB and apply drizzle/0000_orders.sql. The hosted app relies on platform-provided verified identity headers, so an independent deployment needs an authentication integration before exposing the order APIs.
+Node 22+ and Bash. Build with `bash scripts/build.sh`; validate with `node scripts/validate-artifact.mjs`; run the complete suite with `npm test`. The test script builds and validates the Worker, rebuilds the GitHub Pages static site, and runs all tests. Source files are under web/, assets/, worker/api.js, and drizzle/. The combined Worker file is generated. The OpenAI Sites hosting manifest is environment-specific; for an independent Cloudflare deployment, configure D1 binding DB and apply drizzle/0000_orders.sql. The hosted app relies on platform-provided verified identity headers, so an independent deployment needs an authentication integration before exposing the order APIs.
+
+GitHub Actions runs the same `npm test` workflow on pushes and pull requests to `main`.
 
 The demo uses Indian rupee amounts and sample Gujarat cities. Production requires confirmed restaurant partners and menus, serviceable addresses, verified merchant accounts/roles, tax/fee rules, real payment integration, fulfilment, privacy and customer support processes, and abuse controls.
 
@@ -56,10 +62,13 @@ Hero uses five original AI-generated transparent WebP ingredient sprites (`asset
 All 16 restaurant cards now have distinct illustrative photography and 1,866 menu items have a small thumbnail, matched to 65 dish/food types. The homepage replaces the burger stack with a four-slide photo carousel (pizza, pasta, Indian thali and South Indian dosa). It has next/previous buttons, dot navigation, autoplay, pause, reduced-motion support and stops rotation when the tab is hidden or the carousel is offscreen. All photos are Pexels-licensed representative stock photographs, not false claims about individual restaurant interiors or exact dishes. Venue galleries or official pages are linked where verified; exact merchant photographs require merchant-supplied or licensed images. The source manifest and public credits page contain original photo links. Photos are compressed and self-hosted as sprite atlases to keep browsing fast and avoid per-item image requests and third-party tracking.
 
 ### Discovery and share links
+
 The homepage slideshow now supports touch swipes, arrow keys and a playback progress indicator. The four photo-based craving shortcuts filter the restaurant directory against reference menu names/categories and cuisine descriptions (not live dish availability). Restaurant favourites are stored locally on the device, and the "Saved restaurants" filter shows them. Share buttons provide a copyable site URL or a restaurant-specific URL such as `?restaurant=toroni`; sharing does not include the basket, customer data, or account state.
 
 ### Marketplace experience
-Tadaa's original marketplace layout includes a global restaurant/dish search, eight cuisine shortcuts, order-preview/dining-guide/saved views, neighbourhood and reference-price filters, sorted menus, a mobile bottom navigation, delivery/pickup preview, a clear-basket confirmation and an order-again flow. Prices are published item references, not live quotes. All listed venues now have order-preview items; no real availability, paid placement, or ratings are invented.
+
+Tadaa's original marketplace layout includes a global restaurant/dish search, eight cuisine shortcuts, order-preview/dining-guide/saved views, neighbourhood and reference-price filters, sorted menus, a mobile bottom navigation, delivery/pickup preview, a clear-basket confirmation and an order-again flow. Prices are published item references, not live quotes. All listed venues have order-preview items; no real availability, paid placement, or ratings are invented.
 
 ### Menu expansion
+
 The data-only upsert in `supabase/catalog-expansion.sql` mirrors the 1,481 newly added dishes into the private server-side demo price catalogue. It does not change order authorization, customer data, or production payment/delivery capabilities. Published menu prices are historical references, not confirmed ordering prices; items have representative licensed photos.
