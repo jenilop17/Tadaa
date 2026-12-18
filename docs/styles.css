@@ -323,3 +323,6 @@ footer>.footer-note{width:100%;font-size:11px;color:#75816f}
 .basket-mode button.active,.basket-mode button[aria-pressed=true]{background:#fff;color:#315e39;box-shadow:0 1px 6px #2940231a}
 .reorder-btn{width:auto;margin-top:10px;border-color:#cedec9;color:#355b39}
 @media(max-width:760px){.topbar{backdrop-filter:none;background:white}.nav-links{width:auto;order:initial;margin:0}.nav-btn{box-shadow:none}}
+
+.partner-preview-link{display:inline-block;margin-top:11px;color:#315d37;font-size:12px;font-weight:800;text-decoration:none}.partner-preview-link:hover{text-decoration:underline}
+@media(max-width:760px){.partner-preview-link{font-size:11px}}
