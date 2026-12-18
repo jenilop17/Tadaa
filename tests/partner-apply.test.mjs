@@ -11,7 +11,7 @@ test("partner application page stays closed until the protected endpoint is conf
   assert.match(js, /tadaa-partner-apply/);
   assert.match(js, /data\.available/);
   assert.match(js, /turnstileToken/);
-  assert.match(js, /nickname/);
+  assert.match(js, /nickname/);\n  assert.match(js, /turnstile\.render/);
   assert.doesNotThrow(() => new vm.Script(js));
 });
 
