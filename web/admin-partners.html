@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#294b34"><title>TADAA Admin · Partner review</title>
+<link rel="stylesheet" href="admin-partners.css"><script src="admin-partners.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="./">tadaa<span>!</span></a><span class="private-label">PRIVATE ADMIN</span></header>
+<main>
+<section class="hero"><p class="eyebrow">TADAA OPERATIONS</p><h1>Restaurant partner<br><span>applications.</span></h1><p>Private review workspace. Only the configured administrator account can view applicant details or change application status.</p></section>
+<section id="notice" class="notice" role="status" aria-live="polite">Checking admin access…</section>
+<section id="login" class="panel" hidden>
+<h2>Administrator sign-in</h2><p>Use the authorised project email account. A secure one-time link will be sent if email access is enabled for that account.</p>
+<form id="login-form"><label>Email address<input id="admin-email" type="email" required autocomplete="email" maxlength="254"></label><button id="login-button">Send secure sign-in link</button></form>
+</section>
+<section id="workspace" hidden>
+<div class="toolbar"><div><h2>Applications</h2><p id="count">0 applications</p></div><div class="toolbar-actions"><button id="refresh" class="secondary">Refresh</button><button id="logout" class="secondary">Sign out</button></div></div>
+<div id="applications" class="applications"></div>
+</section>
+</main>
+<footer>Applicant information is confidential. Do not share screenshots or export personal details unnecessarily.</footer>
+</body></html>
