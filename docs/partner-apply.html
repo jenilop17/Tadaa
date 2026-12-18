@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#cf462c">
+<meta name="description" content="Apply to join Tadaa's Ahmedabad restaurant pilot.">
+<title>Restaurant partner application · Tadaa!</title>
+<link rel="stylesheet" href="partner-apply.css">
+<script src="partner-apply.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./" aria-label="Tadaa home">tadaa<span>!</span></a><a class="back" href="partner-demo.html">← Back to partner studio</a></header>
+<main>
+<section class="intro">
+<p class="eyebrow">TADAA! FOR RESTAURANTS · AHMEDABAD PILOT</p>
+<h1>Let’s put your<br><span>food on the map.</span></h1>
+<p>Tell us a little about your restaurant. Our team will review the details and contact you about the pilot. Applying does not create a live listing or guarantee acceptance.</p>
+</section>
+<div id="availability" class="status" role="status" aria-live="polite">Checking whether applications are open…</div>
+<section id="application-panel" class="panel" hidden>
+<form id="partner-form" novalidate>
+<div class="form-grid">
+<label>Restaurant / business name<input name="businessName" maxlength="120" required autocomplete="organization"></label>
+<label>Your name<input name="contactName" maxlength="100" required autocomplete="name"></label>
+<label>Business email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>
+<label>Phone number<input name="phone" type="tel" maxlength="30" required autocomplete="tel"></label>
+<label>Area / neighbourhood in Ahmedabad<input name="area" maxlength="100" required placeholder="e.g. Navrangpura"></label>
+<label>Website or Instagram (optional)<input name="website" maxlength="200" placeholder="https://…"></label>
+<label class="full">Anything we should know? (optional)<textarea name="message" rows="4" maxlength="1000" placeholder="Cuisine, number of outlets, what you’re looking for…"></textarea></label>
+</div>
+<label class="trap" aria-hidden="true">Nickname<input name="nickname" tabindex="-1" autocomplete="off"></label>
+<div id="turnstile" class="turnstile"></div>
+<p class="privacy">We’ll use these details only to review your partner enquiry and contact you about Tadaa. Please don’t include customer or payment information.</p>
+<button class="submit" type="submit" disabled id="submit-button">Submit application</button>
+<p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+</form>
+</section>
+<div class="footnote"><a href="./">Explore Tadaa!</a><span>Independent pilot enquiry. No live orders or payment setup.</span></div>
+</main>
+</body>
+</html>
